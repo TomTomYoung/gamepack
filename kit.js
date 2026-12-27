@@ -115,7 +115,8 @@ document.addEventListener('click',e=>{
     sound=!sound;save('sound',sound);node.innerHTML=icon(sound?'sound':'mute');node.ariaLabel=sound?'音を消す':'音を出す';beep();return;
   }
   if(cmd==='close'){dialog.close();return}
-  if(cmd==='again'||(game?.ended&&cmd==='reset')){openGame();return}
+  if(cmd==='again'||(game?.ended&&cmd==='reset')){game?.newDeal?.();openGame();return}
+  if(cmd==='reset'&&game?.resetDialog){game.resetDialog();return}
   if(cmd==='reset'){show('最初から遊びますか？','今の対局や得点はリセットされます。',btn('close','戻る')+mainBtn('again','最初から'));return}
   if(cmd==='help'){show(current.title,game.rules);return}
   if(game?.ended){

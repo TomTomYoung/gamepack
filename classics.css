@@ -1,0 +1,148 @@
+/* The solitaire table sizes its cards from its own width. */
+.play:has(.freecell){--felt:#206c56;--rail:#0a3e3b}
+.play:has(.spider){--felt:#594373;--rail:#2b2648}
+.play:has(.klondike){--felt:#25607c;--rail:#103146}
+.play:has(.hearts){--felt:#903c47;--rail:#492335}
+.play:has(.reversi){--felt:#194e52;--rail:#0d2d3a}
+.play:has(.gomoku){--felt:#6d4f35;--rail:#352137}
+.patience{
+  width:min(100%,960px,118vh);
+  margin:auto;
+  --g:clamp(3px,.85vw,11px);
+  --w:calc((100cqw - var(--g) * (var(--piles) - 1)) / var(--piles));
+  --h:calc(var(--w) * 1.37);
+  --strip:clamp(23px,calc(var(--w)*.41),36px);
+  container-type:inline-size;
+}
+.klondike .patience{max-width:min(860px,105vh)}
+.soltools,.soltools>div,.solheads,.soltop,.solcols{display:flex;align-items:center;gap:var(--g)}
+.soltools,.solheads{justify-content:space-between}
+.soltools .btn{min-height:36px;font-size:14px;padding:4px 12px}
+.soltools .btn[data-act=auto]:enabled{background:var(--yellow)}
+.soltools b{font-size:14px;white-space:nowrap;min-width:40px}
+.solheads{margin:18px 0 6px;color:#fff8d5;font-size:14px}
+.soltop{position:relative;min-height:var(--h)}
+.between{flex:1;min-width:0}
+.freecell .between{display:none}
+.solcols{align-items:flex-start;margin:clamp(16px,3.3vh,32px) 0 0}
+.stack{width:var(--w);min-height:var(--h);display:flex;flex-direction:column;align-self:stretch;flex-shrink:0}
+.scard{
+  display:block;flex:none;position:relative;width:var(--w);height:var(--h);margin:0;
+  font-family:Arial,"DejaVu Sans",sans-serif;font-size:calc(var(--w)*.275);font-weight:900;line-height:1;
+  color:#14283b;background:linear-gradient(145deg,#fff,#fff9e9);
+  border-radius:calc(var(--w)*.105);border:1px solid #172e3d;
+  box-shadow:0 2px #0c24399c;touch-action:none;
+}
+button.scard:not(:disabled):active{transform:none}
+.scard.ruby{color:#ce2731}
+.scard .corner,.scard .mirror{position:absolute;display:flex;align-items:center;letter-spacing:-.035em;gap:.1em;top:4%;left:6%}
+.scard i{font-family:"DejaVu Sans",sans-serif;font-style:normal}
+.scard .mirror{transform:rotate(180deg);top:auto;left:auto;bottom:4%;right:7%;font-size:.87em}
+.scard strong{position:absolute;inset:0;display:grid;place-items:center;font:normal 1.95em/1 "DejaVu Sans",sans-serif}
+.scard.down{background:#fffae9}
+.scard .weave{
+  position:absolute;inset:4%;border:1px solid #193248;border-radius:inherit;
+  background:repeating-linear-gradient(45deg,transparent 0 4px,#ffffff38 4px 6px),
+    repeating-linear-gradient(-45deg,#284e95 0 4px,#5081d0 4px 6px)
+}
+.spider .scard .weave{background:repeating-linear-gradient(45deg,transparent 0 4px,#ffffff38 4px 6px),repeating-linear-gradient(-45deg,#7e3255 0 4px,#bd4774 4px 6px)}
+.scard.vacant{display:grid;place-items:center;font-size:calc(var(--w)*.49);color:#fff8db99;background:#0a192839;border:2px dashed #a5e6df66;box-shadow:none}
+.scard b{position:absolute;bottom:6%;left:10%;width:80%;background:#15293e;color:white;font-size:.84em;border-radius:10px;padding:5px 0}
+.stack .scard+.scard{margin-top:calc(var(--strip) - var(--h))}
+.stack .down+.scard{margin-top:calc(var(--strip)*.58 - var(--h))}
+.scard.source{background:#ffe091;border-color:#c3750c;box-shadow:inset 0 0 0 2px var(--yellow)}
+.scard.target,.scard.tip,.hoverPile{box-shadow:0 0 0 3px #72efea,0 0 14px #2dcfb4}
+.scard.tip,.scard.hoverPile,.hoverPile .top{box-shadow:0 0 0 3px #ffcf45,0 0 15px #ffc42d}
+.scard.ghost{position:fixed;transform:translate(-50%,-30%) rotate(5deg);opacity:.96;pointer-events:none;z-index:20;box-shadow:0 8px 20px #17243299}
+.patience .message{margin-top:22px;max-width:none}
+@media(hover:hover){
+  button.scard:enabled:hover{background:#fff0c1}
+  button.scard.vacant:hover{color:#19394e}
+}
+@container (max-width:650px){
+  .solheads{font-size:12px}
+  .soltools .btn,.soltools b{font-size:12px;padding:5px 7px}
+  .soltools b{min-width:0;padding:0}
+  .scard .corner{font-size:max(11px,1em);top:7%;gap:0;letter-spacing:-.09em}
+  .scard .mirror{font-size:max(9px,.8em)}
+  .scard.target{box-shadow:0 0 0 2px #72efea}
+  .scard.tip{box-shadow:0 0 0 2px #ffcf45}
+}
+@container (max-width:345px){
+  .soltools .btn,.soltools b{font-size:11px;letter-spacing:-.05em}
+  .soltools .btn{padding:3px 5px}
+  .scard .corner{font-size:10px;left:3%}
+}
+@media(max-width:600px){
+  .patience{--strip:26px}
+  #field:is(.freecell,.klondike,.spider){width:97%}
+  .spider .scard .mirror{display:none}
+  .spider .scard strong{top:24%}
+  .spider .scard .corner{font-size:clamp(10px,2.9vw,15px)}
+  .patience .message{font-size:13px}
+}
+.heart-info{display:flex;align-items:center;gap:12px;justify-content:space-between;max-width:780px;margin:0 auto 14px;font-size:14px}
+.heart-info .btn{padding:4px 10px;min-height:34px}
+.heart-table{background:#2f102950;max-width:780px;margin:auto;border:2px solid #f5ca7944;border-radius:16px}
+.heart-table .took{color:#ffe47a}
+.heart-table .took .pc{box-shadow:0 0 0 3px #ffcf45}
+.trickcards>div>.empty{display:grid;margin:5px auto;color:#ffefd555;border-color:#d6ae8c77}
+.heart-result{display:grid;grid-template-columns:repeat(4,1fr);padding:24px 0}
+.heart-result b{display:block;color:#ffe390}
+.hearts .message{min-height:53px}
+.hearts .hand{--card:clamp(44px,6vw,69px);min-height:calc(var(--card)*1.4 + 22px)}
+.hearts .hand .pc.chosen{transform:translateY(-8px);opacity:1}
+.stones-grid{
+  position:relative;display:grid;grid-template-columns:repeat(var(--side),1fr);margin:auto;aspect-ratio:1;
+  width:min(95vw,62dvh,605px);padding:clamp(5px,1vw,11px);
+  border-radius:11px;border:3px solid #101b20;box-shadow:0 6px #101b20,0 16px 30px #1d0f1730;
+  background:radial-gradient(ellipse,#48af84,#14866c);
+}
+.gomoku .stones-grid{
+  background:repeating-linear-gradient(86deg,#bf671118 0 1px,#ffeaab25 2px 5px,transparent 5px 10px),linear-gradient(120deg,#efb968,#ffd694 55%,#e4a64f)
+}
+.pt{position:relative;display:grid;place-items:center}
+.pt:enabled:active{transform:none}
+.stone{display:block;position:absolute;inset:6%;border-radius:50%;box-shadow:0 2px 2px #152227b0;z-index:1}
+.stone.black{background:radial-gradient(circle at 32% 25%,#4d5562,#101924 53%,#02050d);border:1px solid #060e15}
+.stone.white{background:radial-gradient(circle at 32% 25%,white,#fffdf1 45%,#bac5d1);border:1px solid #eae0c9}
+.latest .stone:after{content:"";position:absolute;inset:36%;border-radius:50%;background:#fb4434;box-shadow:0 0 0 1px #fff}
+.won .stone{box-shadow:0 0 0 3px #ffe145,0 0 12px #ffe145}
+.turnover .stone{animation:turn-stone .24s}
+@keyframes turn-stone{from{transform:rotateY(90deg)}}
+.reversi .pt{border:1px solid #153a34}
+.reversi .pt:enabled:after{content:"";position:absolute;inset:39%;border-radius:50%;background:#c1ffe6}
+.gomoku .pt:before,.gomoku .pt:after{position:absolute;content:"";background:#693d18}
+.gomoku .pt:before{width:100%;height:1px;left:0}
+.gomoku .pt:after{width:1px;height:100%;top:0}
+.gomoku .pt.west:before{width:50%;left:50%}
+.gomoku .pt.east:before{width:50%}
+.gomoku .pt.north:after{height:50%;top:50%}
+.gomoku .pt.south:after{height:50%}
+.gomoku .star{background:radial-gradient(circle,#4c2e12 0 12%,transparent 14%)}
+:is(.reversi,.gomoku) .message{margin-top:19px}
+@media(hover:hover){
+  .pt:enabled:hover{background:radial-gradient(circle,#122c3e77 0 50%,transparent 53%)}
+}
+@media(max-width:600px){
+  .heart-info{font-size:12px}
+  .hearts .hand{--card:12.3vw}
+  .hearts .trickcards{gap:9px}
+  .heart-result{font-size:13px}
+  .stones-grid{width:min(96vw,64dvh);padding:3px}
+  .hearts .seat b{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){.turnover .stone{animation:none}}
+.stack .scard:not(.top) strong,.stack .scard:not(.top) .mirror{visibility:hidden}
+.fan{display:flex}
+.fan span.scard{margin-right:calc(-.5 * var(--w));pointer-events:none}
+.fan span.scard :is(strong,.mirror){visibility:hidden}
+.fan span.scard .corner{flex-direction:column;gap:2px}
+@media(max-width:600px){
+  .patience{--strip:clamp(27px,4.1dvh,36px)}
+  .scard .corner{font-size:max(12px,1.12em)}
+  .spider .scard .corner{font-size:clamp(11px,3.25vw,17px)}
+  .spider .stack .scard:not(.top) .corner{flex-direction:column;gap:1px}
+  .stack .scard:not(.top) .corner{font-size:clamp(12px,3.95vw,19px)}
+  .spider .stack .scard:not(.top) .corner{font-size:clamp(10px,3.2vw,14px)}
+}

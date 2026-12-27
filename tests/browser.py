@@ -10,7 +10,7 @@ with sync_playwright() as pw:
         p.on('pageerror',lambda e: errors.append(str(e)))
         p.on('response',lambda r: errors.append(str(r.status)+r.url[:100]) if r.status>399 else None)
         p.goto(url)
-        assert p.locator('#grid article').count()==18
+        assert p.locator('#grid article').count()==24
         p.set_default_timeout(8000)
         def click(sel):
             t=p.locator(sel).first
@@ -18,7 +18,37 @@ with sync_playwright() as pw:
             else:t.click()
         if not touch:p.mouse.move(w/2,h/2)
         p.evaluate("""([x,y])=>{window.travel={x,y,d:0,logs:[]};document.addEventListener('pointermove',e=>{travel.d+=Math.hypot(e.clientX-travel.x,e.clientY-travel.y);travel.x=e.clientX;travel.y=e.clientY});document.addEventListener('click',e=>travel.logs.push([e.clientX,e.clientY,Math.round(travel.d),scrollY]))}""",[w/2,h/2])
+        click('[href="#freecell"]')
+        first='.stack:first-child .top'
+        saved=p.locator(first).get_attribute("aria-label")
+        click(first)
+        assert p.locator('[data-act=r0].target').count()==1
+        click('[data-act=r0]')
+        assert p.locator('[data-act=r0]').get_attribute('aria-label').split(' ')[-1]==saved.split(' ')[-1]
+        print('freecell',w,p.evaluate("travel.logs"),flush=True)
+        click('.back')
+        click('[href="#freecell"]')
+        assert '1 手' in p.locator('.soltools').inner_text()
+        click('[data-act=undo]')
+        assert saved==p.locator(first).get_attribute("aria-label")
+        if not touch:
+            p.locator(first).drag_to(p.locator('[data-act=r2]'))
+            assert '1 手' in p.locator('.soltools').inner_text()
+            p.keyboard.press('Control+z')
+            assert '0 手' in p.locator('.soltools').inner_text()
+        click('[data-act=hint]')
+        click('button.tip')
+        assert '1 手' in p.locator('.soltools').inner_text()
+        click('[data-act=reset]');click('[data-act=retry]')
+        assert saved==p.locator(first).get_attribute("aria-label")
+        click('.back')
+        p.evaluate("()=>{travel.logs=[];travel.d=0;}")
+        if not touch:
+            p.mouse.move(w/2,h/2)
+            p.evaluate("()=>{travel.d=0;}")
+
         click('[href="#yacht"]')
+        assert p.locator('h1').inner_text()=='YACHT'
         click('[data-act=roll]')
         click('[data-act=d1]')
         click('[data-act=roll]')
@@ -29,6 +59,31 @@ with sync_playwright() as pw:
         assert '1 / 12' in p.locator('.seats').inner_text()
         click('.back');click('[data-fav=volley]');click('[data-filter="5"]');assert p.locator('#grid article').count()==1
         click('[data-fav=volley]');click('[data-filter="0"]')
+        for name,mode in [('klondike',3),('spider',4)]:
+            click('[href="#'+name+'"]')
+            click('[data-act=mode]');click('[data-act=mode'+str(mode)+']')
+            stock=p.locator('[data-act=stock]')
+            original=stock.inner_text()
+            click('[data-act=stock]')
+            assert int(stock.inner_text())==int(original)-(3 if mode==3 else 10)
+            if mode==3:assert p.locator('.fan .scard').count()==3
+            click('[data-act=undo]');assert stock.inner_text()==original
+            click('.back')
+        click('[href="#hearts"]')
+        for i in (1,2,3):
+            click('.hand button:nth-child('+str(i)+')')
+        click('[data-act=pass]');click('[data-act=play]')
+        click('.hand button')
+        assert p.locator('.heart-info').is_visible()
+        click('.back')
+        for name,cell in [('reversi',19),('gomoku',112)]:
+            click('[href="#'+name+'"]')
+            click('[data-act=put'+str(cell)+']')
+            click('[data-act=undo]:enabled')
+            assert p.locator('.stone').count()==(4 if name=='reversi' else 0)
+            click('.back')
+        assert not errors,errors
+
         if 'minimal' in sys.argv:continue
         for name,sel in [('blackjack','[data-act=deal]'),('memory','[data-act=m0]'),('bridge','[data-act=draw]'),('hasami','[data-act=b76]'),('pageone','button.pc'),('sevens','button.pc,button[data-act=pass]:enabled'),('koi','button.hana'),('oldmaid','button.pc'),('hockey','#start'),('volley','#start')]:
             click('[href="#'+name+'"]')

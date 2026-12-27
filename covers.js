@@ -1,8 +1,7 @@
 "use strict";
 // Vector box art, using the game's own card and die symbols.
-function cover({id,no}){
+function cover({id,no,color}){
   const ink='#14283b',cream='#fff9e8',red='#ef483c',blue='#2b71db',yellow='#ffce45',jade='#22b896';
-  const palette=['#fa6948','#56c8ed','#198770','#a996f0','#ffb955','#ff7d84','#f9b438','#49c4a5','#ed8c54','#73b5ed','#ef7589','#81c2b6','#f85e56','#7696ed','#ffb84a','#53b5d4','#72bab2','#f6a395'];
   const path=(d,f=ink,w=3,s=ink)=>`<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
   const circle=(x,y,r,f,w=3)=>`<circle cx="${x}" cy="${y}" r="${r}" stroke="${ink}" stroke-width="${w}" fill="${f}"/>`;
   const rect=(x,y,w,h,r,f,l=3)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" stroke="${ink}" stroke-width="${l}"/>`;
@@ -34,8 +33,38 @@ function cover({id,no}){
   const wing=(d)=>path(d,'none',4,cream);
   const stripes=range(8).map(i=>path(`M${i*55-140} 190l150 -210`,'none',2,'#ffffff58')).join('');
   const board=range(8).map(i=>path(`M${i*54} 0l-36 180M0 ${25*i}h340`,'none',2,'#14283b52')).join('');
+  function disc(x,y,r,white){
+    const f=white?cream:ink;
+    return g(x,y,0,r/32,circle(0,5,32,ink,3)+circle(0,0,32,f,3)+
+      path('M-22 -7Q-18 -20 -6 -22','none',5,white?'#ead9ba':'#566e82'));
+  }
+  const smallGrid=range(8).map(i=>path(`M${i*46} 0V180M0 ${i*46}H320`,'none',2,'#14283b80')).join('');
+  function web(){
+    return range(8).map(i=>g(158,95,45*i,1,path('M0 0V-205M0-50Q17-35 35-35M0-88Q25-61 62-62M0-130Q45-90 92-92','none',2,'#fffaeaa8'))).join('');
+  }
   let art='';
   switch(id){
+    case 'freecell':
+      art=range(4).map(i=>rect(42+62*i,34,49,72,7,'#124e52',2)+g(66+62*i,83,0,1,text(0,'♠♥♦♣'[i],36,'#78c1ac'))).join('')+
+        poker(135,101,-21,'A','♠',ink,1.05)+poker(192,88,14,'A','♥',red,1.12)+
+        g(74,118,-12,.78,circle(0,0,19,yellow)+path('M-7 0H7M0-7V7','none',4));break;
+    case 'klondike':
+      art=g(84,96,-14,1,rect(-33,-48,70,100,8,ink)+rect(-36,-53,70,100,7,cream)+rect(-30,-47,58,88,5,blue)+
+        path('M-23 -4L0 -31L23 -4L0 23Z',cream))+poker(162,67,6,'K','♠',ink,.9)+
+        poker(178,90,6,'Q','♥',red,.9)+poker(196,114,6,'J','♣',ink,.9);break;
+    case 'spider':
+      art=web()+poker(118,95,-14,'K','♠')+poker(184,87,13,'Q','♠')+
+        g(216,109,9,1.06,range(4).map(i=>path(`M-14 ${-12+i*8}l-15 ${-10+6*i}l-12 ${-8+7*i}M14 ${-12+i*8}l15 ${-10+6*i}l12 ${-8+7*i}`,'none',5)).join('')+
+        circle(0,-12,21,ink)+circle(0,9,18,ink)+circle(-7,7,5,cream,0)+circle(7,7,5,cream,0)+circle(-7,8,2,ink,0)+circle(7,8,2,ink,0));break;
+    case 'hearts':
+      art=poker(119,86,-15,'Q','♠',ink,1.05)+poker(194,89,14,'A','♥',red,1.1)+
+        g(152,126,-8,.67,path('M0 46C-9 36-53 8-51-15C-49-45-14-49 0-26C17-49 53-45 51-15C51 9 10 37 0 46Z',red,5)+text(6,'+1',30,cream));break;
+    case 'reversi':
+      art=smallGrid+disc(121,58,32,false)+disc(191,58,32,true)+disc(121,127,32,true)+disc(191,127,32,false)+
+        path('M218 19Q256 39 244 87L256 84L231 105L219 75L230 81Q240 49 218 19Z',yellow);break;
+    case 'gomoku':
+      art=smallGrid+disc(138,46,19,true)+disc(92,138,19,true)+disc(184,46,19,true)+disc(230,138,19,true)+
+        range(5).map(i=>disc(46+46*i,92,18,false)).join('')+path('M46 92L230 92','none',4,yellow);break;
     case 'sevens':art=poker(101,96,-24,'7','♠')+poker(214,93,23,'7','♣')+poker(155,79,-4,'7','♥',red,1.17);break;
     case 'hockey':art=path('M-20 155L324 12M40 200L358 68','none',4,'#fff9df')+
        mallet(222,61,.78,red)+wing('M97 39l37 19M100 62l23 11M113 96l22-9')+g(154,81,-15,1,rect(-22,-9,44,25,12,ink)+rect(-20,-9,40,16,10,cream))+mallet(91,133,1.06,blue);break;
@@ -60,7 +89,7 @@ function cover({id,no}){
     case 'lab':art=shadow(153,150,85)+tofu(153,99,-9,1.14)+path('M112 100L261 0M183 110L282 0','none',10,ink)+path('M112 100L261 0M183 110L282 0','none',5,'#ffde90');break;
   }
   return svg(`<defs><pattern id="dots${no}" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.6" fill="#12263d" opacity=".2"/></pattern></defs>
-    ${rect(0,0,320,180,0,palette[+no-1],0)}
+    ${rect(0,0,320,180,0,color,0)}
     <circle cx="152" cy="95" r="121" fill="white" opacity=".13"/>
     <path d="M0 145L320 36V180H0Z" fill="url(#dots${no})"/>
     ${[2,3,6,8,10,11,13,15].includes(+no)?stripes:''}${art}${star(57,58,.86)}${star(266,127,.77)}${star(250,40,.48)}`,'0 0 320 180','boxart');
