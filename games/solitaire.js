@@ -2,9 +2,9 @@
 
 // The last card of each pile is exposed. Buried cards below 'down' are face down.
 const redSuit = c => [1,2].includes(suit(c));
-function makePatience(kind,level=1) {
+function makePatience(kind,level=1,order) {
   const spider=kind==='spider', free=kind==='freecell';
-  const stock=spider?shuffle(range(104).map(i=>i%(13*level))):deck();
+  const stock=order?order.slice():spider?shuffle(range(104).map(i=>i%(13*level))):deck();
   const piles={},down={};
   const cols=range(free?8:spider?10:7).map(i=>'t'+i);
   const cells=free?range(4).map(i=>'r'+i):[];
@@ -80,6 +80,7 @@ function patienceDraw(s){
 function patienceComplete(s){
   return s.kind==='spider'?s.sets.length===8:s.homes.every(k=>s.piles[k].length===13);
 }
+// Public hint: never inspect stock order or the cards below down[k].
 function patienceHint(s){
   const options=[];
   for(const k of [...s.cols,...s.cells,'w',...s.homes]){
@@ -124,27 +125,165 @@ function solitaire(kind){
   const levels=options.map(n=>btn('mode'+n,n+(spider?'種類':'枚めくり'))).join('');
   const data=read(key,null),level=read(modeKey,1);
   const resumed=data?.s?.kind===kind&&options.includes(data.s.level)&&data.initial;
-  let s=resumed?data.s:makePatience(kind,options.includes(level)?level:1);
-  let initial=resumed?data.initial:structuredClone(s);
-  const history=resumed?data.history:[];
+  const filterKey='deal.'+kind,previousKey='previous.'+kind;
+  const filters={any:'検証済み・おまかせ',1:'初級',2:'中級',3:'上級',random:'完全ランダム'};
+  const savedFilter=read(filterKey,'any');
+  let filter=Object.hasOwn(filters,savedFilter)?savedFilter:'any';
+  let initial,s,deal,route=new Map();
+  if(resumed){
+    s=data.s;initial=data.initial;
+    const entry=patienceCatalog(kind,s.level).find(d=>d.seed===data.seed);
+    if(entry&&patienceKey(initial,false)===patienceKey(patienceSeeded(kind,s.level,entry.seed),false)){
+      const proof=patienceProof(initial,patienceDecode(entry.code));
+      if(proof){deal=entry;route=proof}
+    }
+  }else{
+    const fresh=patienceDeal(kind,options.includes(level)?level:1,filter,read(previousKey,null));
+    if(!fresh)throw Error('配札のクリア手順を確認できませんでした');
+    ({initial,deal,route}=fresh);
+    s=structuredClone(initial);
+  }
+  if(deal)save(previousKey,deal.seed);
+  const history=resumed?data.history||[]:[];
   let selected='',tip='',note=resumed?'前回の続きです。':'',drag=null;
+  let searching=false,answer=false,playing=false,job=null,report='',extended=false;
   const field=$('#field');
   const rules=free?
     '<p>右上の組札に、同じマークをAからKまで順に集めます。左上のフリーセル4枠には、1枚ずつ一時的に置けます。</p><p>場では赤黒交互に数字を1つずつ下げます。空の列にはどの札でも置けます。列の途中を選ぶと並んだ札をまとめて運べます。上限は空き枠の数に1を足した枚数です。移動先以外に空き列があれば、1列につき上限が2倍になります。</p>':
     spider?'<p>同じマークでKからAまで降順に並べると自動で取り除かれます。8組でクリア。1種類・2種類・4種類から選べます。</p><p>場ではマークに関係なく1つ小さい数字を重ねられます。まとめて動かせるのは同じマークの連番だけです。空き列はどの札でも埋められます。</p><p>空き列がない時に山札を押すと10列に各1枚配ります。</p>':
     '<p>同じマークのAからKを右上に集めます。場では数字が1つ小さい逆の色の札を重ねます。空き列にはKから始まる札だけを置けます。</p><p>左上の山札を押してめくり、右隣の一番上の札を使います。山が空になったら何度でも戻せます。組札から場へ戻すこともできます。1枚めくりと3枚めくりを選べます。</p>';
   function persist(){
-    save(key,s.steps&&!patienceComplete(s)?{s,initial,history}:null);
+    save(key,!patienceComplete(s)?{s,initial,history,seed:deal?.seed}:null);
+  }
+  function stopSolver(){
+    clearTimeout(job);job=null;
+    if(answer||searching)selected=tip=note='';
+    searching=answer=playing=false;
+    report='';
   }
   function record(move){
     const before=structuredClone(s);
     if(!move())return false;
+    const follow=answer,automatic=playing;
+    stopSolver();extended=false;
     history.push(before);if(history.length>150)history.shift();
-    selected=tip=note='';persist();draw();
+    selected=tip=note='';persist();
     if(patienceComplete(s)){
-      finish('クリア！',s.steps+' 手で'+(spider?'8組をそろえました。':'全52枚を組札に集めました。'),true);
-    }
+      draw();
+      const detail=s.steps+' 手で'+(spider?'8組をそろえました。':'全52枚を組札に集めました。');
+      if(automatic){
+        game.ended=true;
+        game.result={title:'解答の再生完了',detail,record:'自動再生のため戦績には加えません。'};
+        showEnd();
+      }else finish('クリア！',detail,true);
+    }else if(follow&&solution())offer(automatic);
+    else draw();
     return true;
+  }
+
+  function chooseDeal(){
+    const catalog=patienceCatalog(kind,s.level);
+    const length=deal&&patienceDecode(deal.code).length;
+    const details=deal?('現在は'+filters[deal.grade]+' #'+deal.id+'。難易度 '+patienceDifficulty(length,deal.expanded)+
+      '（解答 '+length+'手、探索 '+deal.expanded+'盤面）'):'現在は未検証の配札です。';
+    const numbers=catalog.map(d=>'<option value="'+d.id+'">'+filters[d.grade]+' #'+d.id+'</option>').join('');
+    const choices=['1','2','3'].map(g=>btn('deal-'+g,filters[g],true,filter===g?'picked':'')).join('');
+    show('新しい配札を選ぶ',
+      '<p>'+details+'<br>選ぶと今のゲームが終了します。</p>'+
+      '<h3>クリア手順を確認済み</h3><div class="dealchoices">'+choices+
+      btn('deal-any','おまかせ（全'+catalog.length+'問）',true,filter==='any'?'picked':'')+'</div>'+
+      '<p>各級'+catalog.length/3+'問。解答の手数と、1手あたりに調べた盤面数から、同じルール内で難易度をつけています。</p>'+
+      '<div class="dealnumber"><select aria-label="配札番号" id="dealnumber">'+numbers+'</select>'+btn('numbered','番号で開始')+'</div>'+
+      '<div class="dealrandom">'+btn('deal-random','完全ランダム',true,filter==='random'?'picked':'')+'<span>解けない場合があります</span></div>',
+      btn('close','今のゲームに戻る'));
+    if(deal)$('#dealnumber').value=deal.id;
+  }
+  function changeDeal(nextFilter,mode,number){
+    const fresh=patienceDeal(kind,mode,nextFilter,deal?.seed,number);
+    if(!fresh){
+      show('配札を開始できません','手順を確認できませんでした。今のゲームを続けます。');
+      return;
+    }
+    stopSolver();dialog.close();
+    ({initial,deal,route}=fresh);
+    s=structuredClone(initial);history.length=0;selected=tip=note='';extended=false;
+    filter=number?String(deal.grade):nextFilter;
+    save(filterKey,filter);save(modeKey,mode);
+    if(deal)save(previousKey,deal.seed);
+    persist();draw();scrollTo(0,0);
+  }
+  function solution(){
+    return route.get(patienceKey(s,false));
+  }
+  function showHint(hint){
+    selected=tip='';
+    if(!hint)note='動かせる札がありません。「戻す」か「最初から」を使えます。';
+    else if(hint.src==='stock'){
+      tip='stock';note=spider?'山札から10枚配ります':s.stock.length?'山札をめくります':'めくった札を山に戻します';
+    }else{
+      selected=hint.src;tip=hint.to;
+      const a=patienceSource(s,selected);
+      note=title(selected.split(':')[0])+'の'+nameCard(a[0])+(a.length>1?'から'+a.length+'枚':'')+' → '+title(tip);
+    }
+  }
+  function offer(auto=false){
+    const next=solution();
+    if(!next)return;
+    answer=true;playing=auto;
+    showHint(next.moves[next.index]);draw();
+    if(auto)job=setTimeout(playStep,350);
+  }
+  function playStep(){
+    if(!playing)return;
+    if(dialog.open||document.hidden){job=setTimeout(playStep,200);return}
+    const next=solution();
+    if(!next||!record(()=>patienceApply(s,next.moves[next.index]))){
+      stopSolver();report='手順を再確認してください';draw();
+    }
+  }
+  function solve(){
+    stopSolver();selected=tip=note='';
+    if(solution()){offer();return}
+    searching=true;draw();
+    const options=extended?{maxNodes:40000,maxSeen:160000,maxMs:12000}:{};
+    const it=patienceSearch(structuredClone(s),{...options,routes:route});
+    function work(){
+      const until=performance.now()+8;
+      let step;
+      do step=it.next();while(!step.done&&performance.now()<until);
+      if(!step.done){
+        field.querySelector('.solprogress').textContent=step.value+' 盤面を探索中';
+        job=setTimeout(work,0);return;
+      }
+      const {status,moves}=step.value;
+      searching=false;job=null;
+      if(status==='solved'){
+        const proof=patienceProof(s,moves);
+        if(proof){
+          for(const [k,v] of proof)route.set(k,v);
+          offer();return;
+        }
+        report='手順を再生できませんでした';
+      }else if(status==='exhausted')report='今の盤面は解なし。「戻す」で再挑戦';
+      else{
+        extended=true;
+        report=(status==='timeout'?'時間切れ':'探索上限')+'・解けるかは未判定';
+      }
+      draw();
+    }
+    job=setTimeout(work,0);
+  }
+  function guide(){
+    if(searching)return '<span class="solprogress" role="status">解答を探索中…</span>'+btn('stop','中止');
+    if(answer){
+      const next=solution();
+      return '<span role="status">解答　残り'+(next.moves.length-next.index)+'手</span>'+
+        (playing?btn('pause','一時停止'):btn('step','1手進む')+mainBtn('play','自動再生'))+btn('stop','閉じる');
+    }
+    const grade=deal?filters[deal.grade]+' #'+deal.id:'ランダム';
+    return btn('deals','配札　'+grade+' ▾')+
+      '<span role="status">'+(report||(deal?'初期配札は検証済み':'クリア保証なし'))+'</span>'+
+      btn('solve',(extended?'再探索':'解答')+(free?'':'（裏札も使用）'));
   }
   function title(k){
     if(k==='w')return 'めくった札';
@@ -168,7 +307,8 @@ function solitaire(kind){
   }
   function draw(){
     const targets=selected?patienceTargets(s,selected):[],n=patienceSource(s,selected).length;
-    const msg=note||(selected?targets.length?`${n}枚を選択中。光った場所に置けます`:'この札を移せる場所がありません':
+    const heading=tip&&note?note:free?'フリーセル':spider?'山札　残り'+s.stock.length/10+'回':'山札 ／ めくり札';
+    const msg=tip?(playing?'自動再生中です。「一時停止」で手順を確認できます。':'黄色い枠を押すと、この手を進められます。'):note||(selected?targets.length?`${n}枚を選択中。光った場所に置けます`:'この札を移せる場所がありません':
       free?'動かす札を選び、置き先を押します。Aは右上へ':spider?'同じマークを K から A までつなぎます':'左上の山札をめくるか、場の札を動かします');
     const stock=`<button class="scard stockpile ${s.stock.length?'down':'vacant'} ${tip==='stock'?'tip':''}" data-act="stock" aria-label="山札 残り${s.stock.length}枚" ${s.stock.length||s.piles.w.length?'':'disabled'}>${s.stock.length?face(-1)+`<b>${s.stock.length}</b>`:'↻'}</button>`;
     const trail=s.level===3?s.piles.w.slice(-3,-1):[];
@@ -184,9 +324,10 @@ function solitaire(kind){
       const c=s.piles[k].at(-1);return c!==undefined&&patienceAllowed(s,k,'f'+suit(c));
     });
     render(`<div class="patience" style="--piles:${s.cols.length}">
-      <div class="soltools"><div>${btn('undo','↶ 戻す',history.length>0)}${btn('hint','ヒント')}${!spider?btn('auto','組札へ',auto):''}</div>
+      <div class="solcontrols"><div class="soltools"><div>${btn('undo','↶ 戻す',history.length>0)}${btn('hint',free?'ヒント':'ヒント（表のみ）')}${!spider?btn('auto','組札へ',auto):''}</div>
       <div>${!free?btn('mode',s.level+(spider?'種類':'枚めくり')):''}<b>${s.steps} 手</b></div></div>
-      <div class="solheads"><span>${free?'フリーセル':spider?'山札　残り'+s.stock.length/10+'回':'山札 ／ めくり札'}</span><span>${spider?'完成':'組札'}　${done}</span></div>
+      <div class="solguide">${guide()}</div></div>
+      <div class="solheads"><span role="status">${heading}</span><span>${spider?'完成':'組札'}　${done}</span></div>
       <div class="soltop">${left}<span class="between"></span>${right}</div>
       <div class="solcols">${cols}</div>${line(msg)}</div>`);
   }
@@ -196,18 +337,33 @@ function solitaire(kind){
     }
   }
   function act(cmd){
+    if(cmd==='deals'){chooseDeal();return}
+    if(cmd==='numbered'){changeDeal(filter,s.level,+$('#dealnumber').value);return}
+    if(cmd.startsWith('deal-')){changeDeal(cmd.slice(5),s.level);return}
+    if(cmd==='solve'){solve();return}
+    if(cmd==='stop'){stopSolver();draw();return}
+    if(cmd==='play'){if(answer&&!playing)offer(true);return}
+    if(cmd==='pause'){if(playing){clearTimeout(job);offer()}return}
+    if(cmd==='step'){
+      const next=solution();
+      if(answer&&next)record(()=>patienceApply(s,next.moves[next.index]));
+      return;
+    }
+    if(searching||playing){stopSolver();draw()}
+    if(cmd==='undo'||cmd==='retry'||cmd==='hint')stopSolver();
+    report='';
     if(cmd==='undo'){
-      if(history.length){s=history.pop();selected=note=tip='';persist();draw()}
+      if(history.length){extended=false;s=history.pop();selected=note=tip='';persist();draw()}
       return;
     }
     if(cmd==='retry'){
-      dialog.close();s=structuredClone(initial);history.length=0;selected=tip=note='';persist();draw();return;
+      dialog.close();extended=false;s=structuredClone(initial);history.length=0;selected=tip=note='';persist();draw();return;
     }
     if(cmd==='mode'){
       show('配り方を選ぶ','選んだ設定で新しいゲームを始めます。',levels+btn('close','戻る'));return;
     }
     if(cmd.startsWith('mode')){
-      save(modeKey,+cmd.slice(4));save(key,null);openGame();return;
+      changeDeal(filter,+cmd.slice(4));return;
     }
     if(cmd==='auto'){record(()=>patienceAuto(s));return}
     if(cmd==='stock'){
@@ -215,17 +371,11 @@ function solitaire(kind){
       return;
     }
     if(cmd==='hint'){
-      const hint=patienceHint(s);
-      tip=hint?.to||'';selected='';note='動かせる札がありません。「戻す」か「最初から」を使えます。';
-      if(hint?.src==='stock'){tip='stock';note='山札を押してみましょう'}
-      else if(hint){
-        selected=hint.src;
-        note=nameCard(patienceSource(s,selected)[0])+' → '+title(hint.to)+'。黄色い枠を押して移動';
-      }
-      draw();return;
+      showHint(patienceHint(s));draw();return;
     }
     const k=cmd.split(':')[0];
     note=tip='';
+    if(answer&&tip!==k)answer=false;
     if(selected===cmd){
       const to=patienceTargets(s,selected).find(k=>k[0]==='f');
       if(to){move(cmd,to);return}
@@ -245,6 +395,7 @@ function solitaire(kind){
   function startDrag(e){
     const el=e.target.closest('button.scard:not(:disabled)');
     if(!el||e.button!==0||!e.isPrimary||game.ended)return;
+    if(playing||searching){stopSolver();draw();return}
     const src=el.dataset.act,run=patienceSource(s,src);
     if(!run.length)return;
     drag={src,x:e.clientX,y:e.clientY,el,id:e.pointerId};
@@ -273,26 +424,28 @@ function solitaire(kind){
     const from=drag.src;
     stopDrag();
     if(target&&patienceAllowed(s,from,target)){beep();move(from,target)}
-    else{selected=from;tip='';note='';draw()}
+    else{answer=false;selected=from;tip='';note='';draw()}
   }
   function keydown(e){
     if(dialog.open||game.ended)return;
     if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();act('undo')}
-    if(e.key==='Escape'){stopDrag();selected=note=tip='';draw()}
+    if(e.key==='Escape'){stopSolver();stopDrag();selected=note=tip='';draw()}
   }
   return {
     start(){
       field.onpointerdown=startDrag;field.onpointermove=dragMove;
       field.onpointerup=drop;field.onpointercancel=stopDrag;
-      document.addEventListener('keydown',keydown);draw();
+      document.addEventListener('keydown',keydown);persist();draw();
     },
     act,newDeal(){save(key,null)},
     resetDialog(){show('配り直す','今の手順がリセットされます。',btn('close','戻る')+btn('retry','同じ配札')+mainBtn('again','新しい配札'))},
     destroy(){
-      stopDrag();document.removeEventListener('keydown',keydown);
+      stopSolver();stopDrag();document.removeEventListener('keydown',keydown);
       field.onpointerdown=field.onpointermove=field.onpointerup=field.onpointercancel=null;
     },
-    rules:rules+'<p>札→置き先の順に押すか、ドラッグします。「ヒント」は今できる手の一例です。'+(spider?'':'同じ札を続けて押すと、置けるときは組札へ。「組札へ」で今送れる札をまとめて移します。')+'「戻す」は150手まで。中断した盤面はこのブラウザに自動保存します。</p>'
+    rules:rules+'<p>札→置き先の順に押すか、ドラッグします。ヒントは見えている札だけで選ぶ一例です。'+(spider?'':'同じ札を続けて押すと、置けるときは組札へ。「組札へ」で今送れる札をまとめて移します。')+'「戻す」は150手まで。中断した盤面はこのブラウザに自動保存します。</p>'+
+      '<p>「配札」から難易度を選べます。初級・中級・上級・おまかせは初期状態からのクリアを確認済みです。途中で別の手を選ぶと行き詰まる場合があります。完全ランダムでは初期状態も未検証です。</p>'+
+      '<p>「解答」は現在の盤面から最後までの手順を探します。'+(free?'':'裏札と山札の順番も使います。')+'黄色い枠か「1手進む」で次の手へ。「自動再生」で最後まで進めた場合は戦績に加えません。探索が上限に達した場合はクリアできるか未判定です。</p>'
   };
 }
 for(const name of ['freecell','klondike','spider'])games[name]=()=>solitaire(name);
