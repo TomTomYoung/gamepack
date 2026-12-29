@@ -43,6 +43,12 @@ with sync_playwright() as pw:
                 const bottom=el.nextElementSibling?.getBoundingClientRect().top??box.bottom;
                 if(index.bottom>bottom || index.right>box.right || index.left<box.left || index.top<box.top)
                     throw Error('Index hidden: '+label);
+                // The rank can have several contours, notably both digits of 10.
+                const glyph=Array.from(el.querySelector('.fc-index').children,n=>n.getBoundingClientRect());
+                const mark=glyph.pop(), height=Math.max(...glyph.map(x=>x.height));
+                const gap=mark.left-Math.max(...glyph.map(x=>x.right));
+                if(mark.height>height*.59 || mark.height<height*.48 || gap<height*.3)
+                    throw Error('Corner spacing: '+label);
                 if(Boolean(el.querySelector('.fc-picture'))!==el.classList.contains('top'))
                     throw Error('Picture visibility: '+label);
                 const id=13*suits.indexOf(label[0])+ranks.indexOf(r),g=freecellDeck.graph(id);
@@ -74,6 +80,14 @@ with sync_playwright() as pw:
         assert page.locator('[data-act=f1]').get_attribute('aria-label').endswith('♥A')
         press('[data-act=deck]')
         assert page.locator('.deck-grid .fc-face').count()==52
+        crops = page.locator('.deck-grid .fc-picture > svg').evaluate_all(
+            "tiles=>tiles.map(tile=>tile.getAttribute('viewBox'))")
+        assert len(crops)==len(set(crops))==12
+        assert page.locator('.deck-grid image[href="assets/freecell/court.webp"]').count()==12
+        assert page.evaluate("""async()=>{
+            const img=new Image();img.src='assets/freecell/court.webp';await img.decode();
+            return img.naturalWidth===1448&&img.naturalHeight===1086;
+        }""")
         press('[data-card="38"]')
         assert page.locator('#fc-from').input_value()=='gold'
         page.locator('#fc-from').select_option('cloth')
@@ -83,6 +97,14 @@ with sync_playwright() as pw:
         page.reload()
         assert page.evaluate("freecellDeck.current(38).nodes.find(n=>n.id==='regalia0').inputs.fill")=='cloth'
         assert '#542287' in page.locator('.stack:nth-child(7) .top').inner_html()
+        assert page.locator('.stack:nth-child(7) .top image').count()==0
+        press('[data-act=deck]')
+        press('[data-card="38"]')
+        press('[data-fc=original]')
+        press('[data-fc=close]')
+        page.reload()
+        assert page.locator('.stack:nth-child(7) .top image').count()==1
+        assert page.evaluate("freecellDeck.current(38).nodes.find(n=>n.id==='cloth').values.ink")=='#542287'
         assert page.locator('[data-act=f1]').get_attribute('aria-label').endswith('♥A')
         assert not errors, errors
         page.close()

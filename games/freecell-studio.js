@@ -19,7 +19,7 @@ function freecellStudio(redraw){
     stop();
     ports=[];
     win.innerHTML=header(close,'カード一覧　52枚',button('court','絵札を編集','primary'))+
-      '<div class="fc-note">札を選ぶとノードを編集できます。変更は「この札に反映」で保存します。</div>'+
+      '<div class="fc-note">札を選ぶとノードを編集できます。絵札は元のイラストとノード絵を切り替えられます。</div>'+
       '<div class="deck-grid">'+range(52).map(i=>'<button class="fc-tile" data-card="'+i+'" aria-label="'+nameCard(i)+'を編集">'+
         deck.face(i)+'</button>').join('')+'</div>';
     win.scrollTop=menuY;
@@ -95,22 +95,25 @@ function freecellStudio(redraw){
     stop();
     c=i;
     g=drafts.get(i)||deck.current(c);drafts.set(c,g);
-    const inputs=deck.controls(g);
-    const ids=rank(c)>=10?['mass','neck','robe','face','locks','beardLength','headPose','oriented']:['picture'];
+    const inputs=deck.controls(g),court=rank(c)>=10;
+    const ids=court?['mass','neck','robe','face','locks','beardLength','headPose','oriented']:['picture'];
     const parts=ids.map(id=>g.nodes.find(n=>n.id===id)).filter(Boolean);
     edges=links(parts.map(n=>n.id));
-    active=rank(c)>=10?'gold':inputs[0].id;
+    active=court?'gold':inputs[0].id;
+    const original=court?button('original',svg(deck.portrait(c),'8 26.5 84 84','fc-thumb')+'元の絵柄に戻す','fc-original'):'';
+    const status=court?'盤面は'+(deck.illustrated(c)?'元のイラスト':'ノード絵')+' ・ ': '';
     win.innerHTML=header(button('grid','‹ 一覧'),nameCard(c)+'　ノード編集',close)+
       '<div class="fc-work"><section class="fc-output"><div class="fc-result"></div>'+
-      patchBay()+'<div class="fc-actions">'+button('apply','この札に反映','primary')+button('reset','初期値')+
+      patchBay()+'<div class="fc-actions">'+button('apply',court?'ノード絵を反映':'この札に反映','primary')+button('reset','初期値')+
+      original+
       button('json','Vector用JSON')+button('svg','SVG')+
       button('load','ノードJSONを読み込む','fc-load')+'<input type="file" hidden accept=".json,application/json"></div>'+
-      '<div class="fc-status" role="status">'+g.nodes.length+'ノード ・ '+g.groups.length+'グループ</div></section>'+
+      '<div class="fc-status" role="status">'+status+g.nodes.length+'ノード ・ '+g.groups.length+'グループ</div></section>'+
       '<div class="fc-map"><svg class="fc-wires" aria-hidden="true"></svg>'+
       '<section class="fc-inputs"><h3>入力</h3>'+inputs.map(control).join('')+'</section>'+
       '<section class="fc-parts"><h3>接続先</h3>'+parts.map(p=>'<button data-dest="'+p.id+'"><span></span>'+
         ({mass:'後ろ髪',neck:'首',robe:'衣装',face:'顔',locks:'前髪',beardLength:'ひげ',headPose:rank(c)===10?'羽根帽子':'王冠',oriented:'人物全体',picture:'中央の模様'}[p.id])+'</button>').join('')+'</section></div></div>'+
-      '<div class="fc-note">部品を押すと、つながる入力が光ります。曲線や全配線は Vector の「ノードJSONを開く」で編集できます。</div>';
+      '<div class="fc-note">'+(court?'プレビューと書き出しはノード絵です。':'')+'部品を押すと、つながる入力が光ります。曲線や全配線は Vector の「ノードJSONを開く」で編集できます。</div>';
     syncSocket(ports.find(p=>p.group==='grp_regalia')||ports[0]);
     const reader=q('input[type=file]');
     reader.onchange=async()=>{
@@ -176,6 +179,10 @@ function freecellStudio(redraw){
       case 'close':win.close();break;
       case 'load':q('input[type=file]').click();break;
       case 'reset':drafts.set(c,deck.graph(c));edit(c);q('.fc-status').textContent='初期値 ・ 盤面に未反映';break;
+      case 'original':{
+        const persisted=deck.set(c,deck.current(c),false);
+        redraw();q('.fc-status').textContent=persisted?nameCard(c)+' を元の絵柄に戻しました':'この画面のみ元の絵柄に戻しました。保存は無効です';break;
+      }
       case 'apply':{
         const persisted=deck.set(c,g);
         redraw();q('.fc-status').textContent=persisted?nameCard(c)+' を盤面に反映しました':'この画面のみに反映しました。保存は無効です';break;

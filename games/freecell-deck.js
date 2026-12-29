@@ -41,7 +41,9 @@ const freecellDeck=(()=>{
       const face=holes?stack('letter','文字の抜き',[glyph,pen('counter','文字の内側',paths.slice(-holes),'paperColor')]):glyph;
       const text=r==='9'?pose('nine','6を回転',face,{angle:180,dx:16.7,dy:22}):face;
       const x=r==='10'?41:r==='J'?29:33;
-      const small=pose('small','左上のマーク','symbol',{dx:x,dy:11,sx:1.05,sy:1.05});
+      // 12.4 units beside a 22-unit rank. Keep the centre in place to
+      // leave a clear gap. Neither the rank nor the central pips shrink.
+      const small=pose('small','左上のマーク','symbol',{dx:x,dy:11,sx:.62,sy:.62});
       stack('index','数字とマーク',[text,small]);
     });
     pose('upper','左上へ配置','index',{dx:6,dy:5});
@@ -77,12 +79,19 @@ const freecellDeck=(()=>{
     return {...b.finish(card),cardId:c};
   }
 
+  // The original illustration sheet has suits across, J/Q/K down.
+  function portrait(c){
+    const [y,size]=[[0,350],[350,350],[705,366]][rank(c)-10];
+    const x=180+360*suit(c)-size/2;
+    return '<svg x="10" y="28.5" width="80" height="80" viewBox="'+[x,y,size,size].join(' ')+'" overflow="hidden">'+
+      '<image href="assets/freecell/court.webp" width="1448" height="1086"/></svg>';
+  }
   // The table provides its own interactive background. Keep the corner
   // separate so it can grow in narrow columns without changing the art.
-  function preview(g,covered=false){
+  function preview(g,covered=false,illustrated=false){
     const draw=cardGraph.render(g);
-    const art=covered?'':'<g class="fc-picture">'+draw('picture')+'</g><g class="fc-reverse">'+draw('reverse')+'</g>';
-    return svg('<g class="fc-index" transform="translate(6 5)">'+draw('index')+'</g>'+art,'0 0 100 137','fc-face');
+    const art=covered?'':'<g class="fc-picture">'+(illustrated?portrait(g.cardId):draw('picture'))+'</g><g class="fc-reverse">'+draw('reverse')+'</g>';
+    return svg('<g class="fc-index" transform="translate(6 5)">'+draw('index')+'</g>'+art,'0 0 100 137',illustrated?'fc-face fc-illustrated':'fc-face');
   }
   function standalone(g){
     const json=JSON.stringify(g).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
@@ -132,6 +141,8 @@ const freecellDeck=(()=>{
       for(const [k,old] of Object.entries(n.values)){
         const value=v.values[k];
         if(value===old)continue;
+        // Migrate the previous fixed index size in saved graphs and JSON.
+        if(n.id==='small'&&(k==='sx'||k==='sy')&&value===1.05)continue;
         check(!fixed.has(n.id));
         if(typeof old==='number'){
           check(Number.isFinite(value)&&Math.abs(value)<=1000);
@@ -158,24 +169,30 @@ const freecellDeck=(()=>{
     return g;
   }
   const staged=new Map();
-  function current(c){
-    const data=staged.get(c)||read(key(c),null);
+  const saved=c=>staged.get(c)||read(key(c),null);
+  function current(c,data=saved(c)){
     if(!data)return graph(c);
     try{return restore(c,data)}catch{return graph(c)}
   }
-  function set(c,g){
-    staged.set(c,structuredClone(g));
-    save(key(c),g);
-    cache.set(c,[preview(g),preview(g,true)]);
-    return JSON.stringify(read(key(c),null))===JSON.stringify(g);
+  // Store the display choice outside the editable Vector graph. Returning
+  // to the original illustration keeps the last saved node edits intact.
+  function illustrated(c,data=saved(c)){
+    return rank(c)>=10 && data?.showNodes!==true;
+  }
+  function set(c,g,showNodes=true){
+    const data=rank(c)>=10?{...g,showNodes}:g;
+    staged.set(c,structuredClone(data));
+    save(key(c),data);
+    cache.delete(c);
+    return JSON.stringify(read(key(c),null))===JSON.stringify(data);
   }
   function face(c,covered=false){
     if(!cache.has(c)){
-      const g=current(c);
-      cache.set(c,[preview(g),preview(g,true)]);
+      const data=saved(c),g=current(c,data);
+      cache.set(c,[preview(g,false,illustrated(c,data)),preview(g,true)]);
     }
     return cache.get(c)[Number(covered)];
   }
   const homes=shapes.map(d=>svg('<path fill="currentColor" d="'+d+'"/>','-11 -11 22 22','fc-home'));
-  return {face,homes,graph,preview,standalone,controls,sockets,current,set,restore};
+  return {face,homes,graph,preview,standalone,controls,sockets,current,set,restore,illustrated,portrait};
 })();

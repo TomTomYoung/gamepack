@@ -27,6 +27,7 @@
 .fc-face,.fc-home{display:block;pointer-events:none;width:100%;height:100%}
 .fc-home{width:42%;height:auto}
 .fc-face{color:#11233c}
+.scard .fc-illustrated{mix-blend-mode:multiply}
 .ruby .fc-face{color:#cf162f}
 .stack .scard:not(.top) :is(.fc-reverse,.fc-picture){display:none}
 @container (max-width:650px){
