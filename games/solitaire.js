@@ -145,7 +145,7 @@ function solitaire(kind){
   }
   if(deal)save(previousKey,deal.seed);
   const history=resumed?data.history||[]:[];
-  let selected='',tip='',note=resumed?'前回の続きです。':'',drag=null;
+  let closeStudio,selected='',tip='',note=resumed?'前回の続きです。':'',drag=null;
   let searching=false,answer=false,playing=false,job=null,report='',extended=false;
   const field=$('#field');
   const rules=free?
@@ -289,10 +289,9 @@ function solitaire(kind){
     if(k==='w')return 'めくった札';
     return k[0]==='t'?(+k[1]+1)+'列目':k[0]==='f'?suits[+k[1]]+'の組札':'空き枠'+(+k[1]+1);
   }
-  function face(c){
+  function face(c,covered=false){
     if(c===-1)return '<span class="weave"></span>';
-    const symbol=suits[suit(c)],r=ranks[rank(c)];
-    return `<span class="corner">${r}<i>${symbol}</i></span><strong>${symbol}</strong><span class="mirror">${r}</span>`;
+    return freecellDeck.face(c,covered);
   }
   function slot(k,targets,i){
     const a=s.piles[k],pile=i!==undefined,src=pile?k+':'+i:k;
@@ -302,7 +301,10 @@ function solitaire(kind){
     const cls=[hidden?'down':redSuit(c)?'ruby':'',empty?'vacant':'',highlight?'source':'',
       targets.includes(k)&&top?'target':'',tip===k&&top?'tip':'',top?'top':''].join(' ');
     const label=title(k)+' '+(empty?'空き':hidden?'裏向き':nameCard(c));
-    const content=empty?(goal?suits[+k[1]]:k[0]==='r'?'＋':kind==='klondike'&&k[0]==='t'?'K':''):face(hidden?-1:c);
+    let content;
+    if(!empty)content=face(hidden?-1:c,!top);
+    else if(goal)content=freecellDeck.homes[+k[1]];
+    else content=k[0]==='r'?'＋':kind==='klondike'&&k[0]==='t'?'K':'';
     return `<button class="scard ${cls}" data-place="${k}" data-act="${src}" aria-label="${label}" ${hidden?'disabled':''}>${content}</button>`;
   }
   function draw(){
@@ -312,7 +314,7 @@ function solitaire(kind){
       free?'動かす札を選び、置き先を押します。Aは右上へ':spider?'同じマークを K から A までつなぎます':'左上の山札をめくるか、場の札を動かします');
     const stock=`<button class="scard stockpile ${s.stock.length?'down':'vacant'} ${tip==='stock'?'tip':''}" data-act="stock" aria-label="山札 残り${s.stock.length}枚" ${s.stock.length||s.piles.w.length?'':'disabled'}>${s.stock.length?face(-1)+`<b>${s.stock.length}</b>`:'↻'}</button>`;
     const trail=s.level===3?s.piles.w.slice(-3,-1):[];
-    const fan=trail.map(c=>`<span class="scard ${redSuit(c)?'ruby':''}">${face(c)}</span>`).join('');
+    const fan=trail.map(c=>`<span class="scard" role="img" aria-label="${nameCard(c)}">${face(c,true)}</span>`).join('');
     const left=free?s.cells.map(k=>slot(k,targets)).join(''):stock+(spider?'':`<div class="fan">${fan}${slot('w',targets)}</div>`);
     const right=spider?range(8).map(i=>`<span class="scard ${s.sets[i]===undefined?'vacant':redSuit(13*s.sets[i])?'ruby':''}">${s.sets[i]===undefined?'K':face(13*s.sets[i]+12)}</span>`).join(''):s.homes.map(k=>slot(k,targets)).join('');
     const cols=s.cols.map(k=>{
@@ -329,7 +331,7 @@ function solitaire(kind){
       <div class="solguide">${guide()}</div></div>
       <div class="solheads"><span role="status">${heading}</span><span>${spider?'完成':'組札'}　${done}</span></div>
       <div class="soltop">${left}<span class="between"></span>${right}</div>
-      <div class="solcols">${cols}</div>${line(msg)}</div>`);
+      <div class="solcols">${cols}</div>${line(msg)}${btn('deck','カード一覧・ノード編集')}</div>`);
   }
   function move(from,to){
     if(!record(()=>patienceMove(s,from,to))){
@@ -337,6 +339,11 @@ function solitaire(kind){
     }
   }
   function act(cmd){
+    if(cmd==='deck'){
+      if(playing){clearTimeout(job);offer()}
+      if(searching){stopSolver();draw()}
+      closeStudio=freecellStudio(draw);return;
+    }
     if(cmd==='deals'){chooseDeal();return}
     if(cmd==='numbered'){changeDeal(filter,s.level,+$('#dealnumber').value);return}
     if(cmd.startsWith('deal-')){changeDeal(cmd.slice(5),s.level);return}
@@ -408,6 +415,7 @@ function solitaire(kind){
       ghost.classList.add('ghost');
       drag.ghost.removeAttribute('data-act');
       const n=patienceSource(s,drag.src).length;
+      if(free&&n>1)ghost.innerHTML=face(patienceSource(s,drag.src)[0]);
       if(n>1)ghost.insertAdjacentHTML('beforeend',`<b>×${n}</b>`);
       field.querySelector('.patience').append(ghost);
       field.setPointerCapture(e.pointerId);
@@ -427,7 +435,7 @@ function solitaire(kind){
     else{answer=false;selected=from;tip='';note='';draw()}
   }
   function keydown(e){
-    if(dialog.open||game.ended)return;
+    if(dialog.open||game.ended||document.querySelector('#all-cards[open]'))return;
     if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();act('undo')}
     if(e.key==='Escape'){stopSolver();stopDrag();selected=note=tip='';draw()}
   }
@@ -440,7 +448,7 @@ function solitaire(kind){
     act,newDeal(){save(key,null)},
     resetDialog(){show('配り直す','今の手順がリセットされます。',btn('close','戻る')+btn('retry','同じ配札')+mainBtn('again','新しい配札'))},
     destroy(){
-      stopSolver();stopDrag();document.removeEventListener('keydown',keydown);
+      stopSolver();stopDrag();closeStudio?.();document.removeEventListener('keydown',keydown);
       field.onpointerdown=field.onpointermove=field.onpointerup=field.onpointercancel=null;
     },
     rules:rules+'<p>札→置き先の順に押すか、ドラッグします。ヒントは見えている札だけで選ぶ一例です。'+(spider?'':'同じ札を続けて押すと、置けるときは組札へ。「組札へ」で今送れる札をまとめて移します。')+'「戻す」は150手まで。中断した盤面はこのブラウザに自動保存します。</p>'+

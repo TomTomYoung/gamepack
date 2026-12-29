@@ -7,7 +7,7 @@ const dfTitles=['大富豪','富豪','貧民','大貧民'];
 const dfPower=(n,rev)=>n===13?13:rev?12-n:n;
 const dfReverse=s=>s.rev!==s.back;
 const dfName=c=>c===53?'JOKER 2':nameCard(c);
-const dfCard=(c,act='',cls='',label='')=>card(c===53?52:c,act,cls,label||dfName(c));
+const dfCard=(c,act='',cls='',label='')=>card(c,act,cls,label||dfName(c));
 const dfSuits=bits=>suits.filter((_,i)=>bits&(1<<i)).join('');
 const dfHand=(a,hidden=false)=>'<div class="hand mini">'+a.map(c=>hidden?card(-1):dfCard(c)).join('')+'</div>';
 const dfBits=a=>a.reduce((bits,c)=>c>=52?bits:bits|(1<<suit(c)),0);

@@ -8,7 +8,7 @@ const ctx=vm.createContext({console,assert,settings,window:{},
   setTimeout:f=>timer=f,clearTimeout:()=>timer=null,
   document:{querySelector:q=>q==='#dialog'?dialog:q==='#field'?field:null,addEventListener:noop}});
 const run=code=>vm.runInContext(code,ctx);
-for(const file of ['kit.js','games/card-rules.js','games/cards.js','games/daifugo.js']){
+for(const file of ['kit.js','games/card-rules.js','games/cards.js','games/freecell-graph.js','games/freecell-court.js','games/freecell-deck.js','games/daifugo.js']){
   run(fs.readFileSync(join(__dirname,'..',file),'utf8'));
 }
 run(`

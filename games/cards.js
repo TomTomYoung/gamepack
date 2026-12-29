@@ -1,16 +1,17 @@
 "use strict";
 const suits=['♠','♥','♦','♣'], ranks='A 2 3 4 5 6 7 8 9 10 J Q K'.split(' ');
 const rank=c=>c%13, suit=c=>Math.floor(c/13);
-const nameCard=c=>c===52?'JOKER':suits[suit(c)]+ranks[rank(c)];
+const nameCard=c=>c===53?'JOKER 2':c===52?'JOKER':suits[suit(c)]+ranks[rank(c)];
 function deck(){return shuffle(range(52))}
 function deal(count,n,stock=deck()){
   return range(count).map(()=>stock.splice(0,n).sort((a,b)=>a-b));
 }
 function card(c,act='',cls='',label=''){
-  const back=c<0, joker=c===52, ink=[1,2].includes(suit(c))?'red':'';
+  const back=c<0, ink=[1,2].includes(suit(c))?'red':'';
   const tag=act?'button':'span';
-  return `<${tag} class="pc ${ink} ${back?'backcard':''} ${cls}" ${act?`data-act="${act}"`:''} aria-label="${label||(back?'裏向きの札':nameCard(c))}">${back?'':joker?
-    '<b>★</b><em>JK</em><i>★</i>':`<b>${ranks[rank(c)]}</b><em>${suits[suit(c)]}</em><i>${ranks[rank(c)]}</i>`}</${tag}>`;
+  // An unknown card never has a face in the DOM.
+  const body=back?'':freecellDeck.face(c);
+  return `<${tag} class="pc ${ink} ${back?'backcard':''} ${cls}" ${act?`data-act="${act}"`:''} aria-label="${label||(back?'裏向きの札':nameCard(c))}">${body}</${tag}>`;
 }
 function hand(a,can=()=>true,sel=[],cmd='c'){
   return `<div class="hand">${a.map(c=>card(c,can(c)?cmd+c:'',sel.includes(c)?'chosen':can(c)?'':'dim')).join('')}</div>`;
@@ -281,7 +282,7 @@ games.pageone=()=>{
   function draw(){
     render(seats(h.map(a=>a.length+'枚'),turn)+
     `<div class="trick"><div>${table.length?'この回のマーク　'+suits[suit(table[0].c)]:'親が最初の1枚を出します'}　山札 ${stock.length}枚</div>
-    <div class="trickcards">${!table.length?'<span class="empty">♠</span><span class="empty">♥</span><span class="empty">♦</span><span class="empty">♣</span>':''}${table.map(t=>`<div>${card(t.c)}${players[t.i]}</div>`).join('')}</div></div>`+
+    <div class="trickcards">${!table.length?freecellDeck.homes.map(x=>'<span class="empty">'+x+'</span>').join(''):''}${table.map(t=>`<div>${card(t.c)}${players[t.i]}</div>`).join('')}</div></div>`+
     line(msg)+ops(!turn&&!lock&&!can()?mainBtn('pull','出せるまで引く'):
     !turn&&!lock&&h[0].length===2?btn('say',say?'✓ 宣言済み':'ページワン！',!say,'primary')+'<span>宣言してから出そう</span>':
     `<span>${turn||lock?'':table.length?'同じマークを出します':'あなたが親です'}</span>`)+hand(h[0],c=>!turn&&!lock&&valid(c)));
