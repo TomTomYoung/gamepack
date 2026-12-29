@@ -181,3 +181,73 @@ button.scard:not(:disabled):active{transform:none}
   dialog:has(.dealchoices){padding:15px}
   .dealrandom{font-size:12px}
 }
+
+/* Daifugo */
+.play:has(.daifugo){--felt:#504981;--rail:#211f49}
+#field.daifugo{max-width:920px;padding-top:clamp(7px,1.8vh,17px);--card:clamp(46px,6.3vw,60px)}
+.df-head,.df-entry,.df-owner,.df-open,.daifugo .seat b{display:flex;align-items:center;justify-content:center}
+.df-head{max-width:780px;margin:0 auto 14px;justify-content:space-between;font-size:15px}
+.df-head span{color:#ffde80;letter-spacing:.04em}
+.df-head .df-rev{background:#a02446;color:white;border-radius:7px;padding:3px 9px}
+.df-head .btn{min-height:32px;padding:4px 13px;font-size:14px}
+.daifugo .seat{flex-direction:column;align-items:center;gap:6px;border-color:#fff3d83b}
+.daifugo .seat.current{border-color:var(--ink)}
+.daifugo .seat b{gap:9px;font-size:17px}
+.daifugo .seat small{font-size:13px;opacity:.86;border-left:1px solid;padding-left:9px}
+.df-board,.df-score{width:min(100%,780px);margin:auto;border:2px solid #f4d58675;border-radius:24px;background:radial-gradient(ellipse,#42396e,#292451);box-shadow:inset 0 0 0 5px #251f49,inset 0 0 0 6px #f7c2723b;padding:15px 12px}
+.df-board{display:grid;align-items:center;gap:5px;min-height:clamp(190px,29vh,260px);grid-template-rows:auto 1fr auto}
+.df-owner{font-size:16px;color:#ffe29c;gap:15px}
+.df-owner:before,.df-owner:after{content:"";width:28px;border-top:1px solid #efcc815e}
+.df-pile{--card:clamp(55px,8vw,83px);padding:5px 0;gap:8px}
+.df-open{flex-direction:column;gap:4px}
+.df-open small{font-size:14px;color:#eee5ff}
+.df-open svg{width:clamp(46px,7.6vw,78px);transform:rotate(-9deg)}
+.df-last{font-size:14px;color:#eee5ff;min-height:1.45em}
+.df-hand{gap:clamp(4px,.52vw,6px);min-height:calc(var(--card)*1.4 + 24px);padding:14px 0 10px}
+.df-hand .pc.dim{opacity:.55}
+.df-hand .pc.df-next{box-shadow:0 0 0 3px #57e4ff}
+dialog .copy:has(.df-entry){max-height:calc(80dvh - 165px);overflow-y:auto;overscroll-behavior:contain}
+.df-hand .pc.chosen{background:#fff3bf;box-shadow:0 0 0 3px var(--yellow),0 5px #ae7621}
+.df-hand .pc:focus-visible{outline-offset:4px}
+.df-hand .df-joker{color:#60389b}
+.daifugo .actions{gap:12px;margin-top:15px}
+#field.daifugo>.actions .btn{min-width:100px;min-height:44px}
+#field.daifugo>.actions [data-act="play"]{min-width:145px}
+.daifugo .btn:disabled{background:#d7d6e5;opacity:.55}
+.df-swap{grid-template-columns:1fr 1fr;grid-template-rows:1fr}
+.df-swap>div+div{border-left:1px solid #fff3d855}
+.df-swap .mini{--card:clamp(46px,5vw,62px);min-height:calc(var(--card)*1.4 + 20px)}
+.df-score{padding:26px 14px}
+.df-score h2{font-size:clamp(18px,3vw,24px);color:#ffdf83}
+.df-score table{width:100%;border-collapse:collapse;margin:15px auto}
+.df-score tbody tr{border-top:1px solid #fff3d839}
+.df-score td,.df-score th{padding:10px 3px}
+.df-me{background:#ffdb68;color:var(--ink)}
+.df-entry{justify-content:flex-start;gap:12px;padding:7px 4px;border-top:1px solid #182e3d38}
+.df-entry b{min-width:3em}
+@media(max-width:760px){
+  #field.daifugo{--card:min(12vw,58px)}
+  .df-head{font-size:13px;margin-bottom:10px}
+  .df-head .btn{font-size:12px;min-height:30px;padding:4px 10px}
+  .daifugo .seat{gap:3px}
+  .daifugo .seat b{font-size:13px;gap:4px}
+  .daifugo .seat small{font-size:11px;padding-left:4px}
+  .df-owner{font-size:14px}
+  .df-last,.df-swap,.df-score{font-size:12px}
+  .df-board{min-height:clamp(154px,24vh,210px);padding:12px 6px}
+  .df-pile{--card:min(14.5vw,66px);gap:4px}
+  .daifugo .message{min-height:54px;padding:5px 7px;margin:8px auto}
+  .df-hand{gap:14px min(1.45vw,8px);max-width:455px;margin:auto}
+  .daifugo .actions{gap:8px;margin:10px 0}
+  #field.daifugo>.actions .btn{min-width:24%}
+  #field.daifugo>.actions [data-act="play"]{min-width:34%}
+}
+@media(max-height:650px){
+  .df-board{min-height:142px;padding-block:9px;gap:2px}
+  .df-pile{--card:46px}
+  .df-open svg{width:38px}
+  .df-open small{font-size:12px}
+  .daifugo .message{margin:6px auto;min-height:40px}
+  .daifugo .actions{margin-top:6px}
+  #field.daifugo{padding-bottom:8px}
+}

@@ -65,6 +65,12 @@ function cover({id,no,color}){
     case 'gomoku':
       art=smallGrid+disc(138,46,19,true)+disc(92,138,19,true)+disc(184,46,19,true)+disc(230,138,19,true)+
         range(5).map(i=>disc(46+46*i,92,18,false)).join('')+path('M46 92L230 92','none',4,yellow);break;
+    case 'daifugo':
+      art=poker(109,102,-22,'2','♠',ink,.95)+poker(204,101,21,'2','♦',red,.95)+
+        g(156,85,-6,1.05,path('M-52-28L-24-8L0-46L24-8L52-28L39 26H-39Z',yellow,4)+
+        path('M-40 12H40L39 26H-39Z','#efa33c')+path('M0-15L10-3L0 8L-10-3Z',red)+
+        circle(-52,-28,6,cream)+circle(0,-46,7,cream)+circle(52,-28,6,cream)+rect(-43,21,86,12,5,yellow))+
+        star(71,120,.65)+star(225,51,.74);break;
     case 'sevens':art=poker(101,96,-24,'7','♠')+poker(214,93,23,'7','♣')+poker(155,79,-4,'7','♥',red,1.17);break;
     case 'hockey':art=path('M-20 155L324 12M40 200L358 68','none',4,'#fff9df')+
        mallet(222,61,.78,red)+wing('M97 39l37 19M100 62l23 11M113 96l22-9')+g(154,81,-15,1,rect(-22,-9,44,25,12,ink)+rect(-20,-9,40,16,10,cream))+mallet(91,133,1.06,blue);break;
@@ -92,5 +98,5 @@ function cover({id,no,color}){
     ${rect(0,0,320,180,0,color,0)}
     <circle cx="152" cy="95" r="121" fill="white" opacity=".13"/>
     <path d="M0 145L320 36V180H0Z" fill="url(#dots${no})"/>
-    ${[2,3,6,8,10,11,13,15].includes(+no)?stripes:''}${art}${star(57,58,.86)}${star(266,127,.77)}${star(250,40,.48)}`,'0 0 320 180','boxart');
+    ${['hockey','sumo','yacht','spider','koi','bowling','hasami','nabe'].includes(id)?stripes:''}${art}${star(57,58,.86)}${star(266,127,.77)}${star(250,40,.48)}`,'0 0 320 180','boxart');
 }
