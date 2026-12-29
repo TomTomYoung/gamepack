@@ -3,6 +3,11 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),asse
 const source=fs.readFileSync(process.argv[2]||path.resolve(__dirname,'../tofu/bowling-3d/index.html'),'utf8');
 const raw=Array.from(source.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g),m=>m[1]);
 const find=key=>raw.find(x=>x.includes(key));
+for(const clip of ['music','foley','fanfare']){
+ const data=source.split('id="track-'+clip+'">')[1].split('</script>')[0];
+ const bytes=Buffer.from(data,'base64');
+ assert(bytes.length>20000&&bytes.subarray(0,3).toString()==='ID3',clip+' MP3 missing')
+}
 const run=s=>vm.runInThisContext(s);
 const engine=run(find('var RAPIER=')+'\n;RAPIER');
 const lane=run(find('const Alley=')+'\n;Alley');
@@ -27,6 +32,13 @@ function test(name,options){
  assert.equal(r.knocked+r.leave.length,o.rack.length);
  assert.equal(new Set(r.leave.map(x=>x.id)).size,r.leave.length);
  assert.equal(r.frames.length,Math.round(r.t*60)+1);
+ assert(r.events.every((e,i)=>!i||e.t>=r.events[i-1].t));
+ const fallen=r.events.filter(e=>e.kind==='down');
+ assert.equal(fallen.length,r.knocked,name);
+ assert.equal(new Set(fallen.map(e=>e.id)).size,fallen.length);
+ assert.equal(r.events.filter(e=>e.kind==='crack').length,r.split);
+ assert.equal(r.events.filter(e=>e.initial).length,r.first?1:0);
+ assert.equal(r.events.filter(e=>e.kind==='gutter').length,+r.gutter);
  assert.equal(r.objects.length,1+o.rack.length+lane.fragments.length*r.split);
  console.log(name,'contact',r.first.toFixed(3),'down',r.knocked,'broken',r.split);
  return r
@@ -116,6 +128,10 @@ engine.init().then(()=>{
  assert(lane.targetPlane({...defaults,rack:lane.rack().filter(p=>p.id!==0)})>lane.targetPlane(defaults));
  const under=test('underhand',{style:'under',height:1.05});
  const high=test('overhand',{style:'over',height:1.05});
+ for(const r of [under,high]){
+  assert(r.events.some(e=>e.kind==='land'&&e.t<r.first));
+  assert(r.events.some(e=>e.initial&&e.kind==='hit'&&e.t===r.first));
+ }
  assert(under.first>0&&high.first>0);
  assert(under.frames[0][1]<4&&high.frames[0][1]>17);
  assert(under.frames[24][1]<2&&high.frames[24][1]>10);
@@ -138,6 +154,7 @@ engine.init().then(()=>{
    assert(Math.abs(a[0]+(b[0]-a[0])*u-c.target)<.01);
    assert(Math.abs(a[1]+(b[1]-a[1])*u-height)<.06);
    const full=test('front impact '+style+' '+height,{...regular,style,height,speed:c.speed});
+   assert(!full.events.some(e=>e.kind==='land'));
    assert(full.first&&full.knocked>0)
   }
  }
