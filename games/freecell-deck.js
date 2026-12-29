@@ -1,5 +1,6 @@
 "use strict";
 
+// Shared by all the playing-card tables, menus and the node editor.
 // Indices and pips are paths so the same shapes fit the exposed strip on
 // every platform, including browsers that substitute emoji for suit symbols.
 const freecellDeck=(()=>{
@@ -86,6 +87,27 @@ const freecellDeck=(()=>{
     return '<svg x="10" y="28.5" width="80" height="80" viewBox="'+[x,y,size,size].join(' ')+'" overflow="hidden">'+
       '<image href="assets/freecell/court.webp" width="1448" height="1086"/></svg>';
   }
+  // Jokers do not have a rank or suit. Keep the two physical cards distinct.
+  function joker(second){
+    const dark='#11233c',red='#cf162f',gold='#ffbf22';
+    const a=second?red:dark,b=second?dark:red;
+    const corner='<g fill="'+a+'"><path d="'+letters.J+'"/><path transform="translate(18 0)" d="'+letters.K+'"/>'+
+      '<path d="M46 4L48 9L53 11L48 13L46 18L44 13L39 11L44 9Z"/></g>';
+    const jester=`<g stroke="${dark}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+      <path fill="${b}" d="M18 97Q27 88 37 89H63Q74 89 82 97L74 98L70 105L59 100L50 107L41 100L30 105L26 98Z"/>
+      <path fill="#fff3d9" d="M22 62C22 110 78 110 78 62Z"/>
+      <path fill="${a}" d="M22 70Q14 39 49 32Q45 45 51 60Q70 35 88 52Q79 53 78 70Z"/>
+      <path fill="${b}" d="M49 60Q61 24 75 40Q64 38 64 63L47 65Q32 40 13 54Q15 39 29 42Q43 44 49 60Z"/>
+      <path fill="${gold}" d="M20 61Q50 53 80 61L78 70Q50 63 22 70Z"/>
+      <path fill="${red}" d="M43 62L50 56L57 62L50 68Z"/>
+      <path fill="none" stroke-width="3.6" d="M32 76Q36 70 40 76M60 76Q64 70 68 76"/>
+      <path fill="${red}" d="M40 84Q50 88 60 84Q50 98 40 84Z"/>
+      <circle cx="50" cy="79" r="3.2" stroke="none" fill="${red}"/>
+      ${[[13,54],[49,32],[75,40],[88,52]].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="4" fill="'+gold+'"/>').join('')}</g>`;
+    return svg('<g class="fc-index" transform="translate(6 5)">'+corner+'</g><g class="fc-picture">'+jester+
+      '</g><g class="fc-reverse" transform="translate(94 132) rotate(180) scale(.88)">'+corner+'</g>','0 0 100 137','fc-face fc-joker');
+  }
+  const jokers=[joker(false),joker(true)];
   // The table provides its own interactive background. Keep the corner
   // separate so it can grow in narrow columns without changing the art.
   function preview(g,covered=false,illustrated=false){
@@ -187,6 +209,7 @@ const freecellDeck=(()=>{
     return JSON.stringify(read(key(c),null))===JSON.stringify(data);
   }
   function face(c,covered=false){
+    if(c===52||c===53)return jokers[c-52];
     if(!cache.has(c)){
       const data=saved(c),g=current(c,data);
       cache.set(c,[preview(g,false,illustrated(c,data)),preview(g,true)]);

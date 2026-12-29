@@ -29,7 +29,7 @@ games.bridge=()=>{
     render(seats(hands.map((h,i)=>h.length+'枚'+(opened[i]?' ・ 公開済み':'')),turn)+
       `<div class="bridgecenter"><div class="stock">${card(-1,taking?'draw':'','','山札を引く')}山札 ${stock.length}</div>
       <div class="stock">${pile.length?card(pile.at(-1)):'<span class="empty">―</span>'}捨て札</div>
-      <div class="sets">${sets.map((x,i)=>`<button class="meld" data-act="extend${i}" ${targets.includes(i)?'':'disabled'}>${players[x.owner]} ${x.cards.map(nameCard).join(' ')}${targets.includes(i)?' ＋':''}</button>`).join('')||'公開した組がここに並びます'}</div></div>`+
+      <div class="sets">${sets.map((x,i)=>`<button class="meld" data-act="extend${i}" ${targets.includes(i)?'':'disabled'} aria-label="${players[x.owner]} ${x.cards.map(nameCard).join(' ')}${targets.includes(i)?' に付ける':''}">${players[x.owner]}${targets.includes(i)?' ＋':''}<span class="meld-cards">${x.cards.map(c=>card(c)).join('')}</span></button>`).join('')||'公開した組がここに並びます'}</div></div>`+
       line(tips)+(taking?ops(mainBtn('draw','山札を引く'),...choices.map((a,i)=>btn('call'+i,'拾う '+a.map(nameCard).join(' ')))):playing?
       ops(mainBtn('meld','組を出す',valid),btn('discard','1枚捨てる',sel.length===1),btn('clear','選択解除',sel.length>0)):'')+
       hand(hands[0],()=>playing,sel));

@@ -9,9 +9,12 @@ function cover({id,no,color}){
   const text=(y,str,size,f=ink)=>`<text y="${y}" text-anchor="middle" font-family="Arial, sans-serif" fill="${f}" font-weight="1000" font-size="${size}">${str}</text>`;
   const star=(x,y,r=1)=>g(x,y,0,r,path('M0-14L4-4L12 0L4 4L0 14L-4 4L-12 0L-4-4Z',cream,2));
   const shadow=(x,y,rx)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="10" fill="${ink}" opacity=".27"/>`;
-  function poker(x,y,angle,value,symbol,fg=ink,scale=1){
-    return g(x,y,angle,scale,rect(-34,-49,76,108,8,ink)+rect(-38,-54,76,108,8,cream)+
-      g(-23,-25,0,1,text(0,value,26,fg))+text(26,symbol,55,fg)+g(25,39,180,1,text(4,value,14,fg)));
+  let usesDeck=false;
+  function poker(x,y,angle,value,symbol,scale=1){
+    usesDeck=true;
+    const id=value==='JK'?52:suits.indexOf(symbol)*13+ranks.indexOf(value);
+    return g(x,y,angle,scale,rect(-34,-49,76,108,8,ink)+rect(-38,-54,76,108,8,'#ffffff')+
+      '<svg x="-38" y="-52" width="76" height="104.12">'+freecellDeck.face(id)+'</svg>');
   }
   function dice(x,y,r,n,size=1){
     return g(x,y,r,size,rect(-29,-23,65,64,12,ink)+rect(-33,-34,65,64,12,cream)+g(-30,-32,0,1,dieFace(n).replace('<svg ','<svg width="60" height="60" ')));
@@ -46,18 +49,18 @@ function cover({id,no,color}){
   switch(id){
     case 'freecell':
       art=range(4).map(i=>rect(42+62*i,34,49,72,7,'#124e52',2)+g(66+62*i,83,0,1,text(0,'♠♥♦♣'[i],36,'#78c1ac'))).join('')+
-        poker(135,101,-21,'A','♠',ink,1.05)+poker(192,88,14,'A','♥',red,1.12)+
+        poker(135,101,-21,'A','♠',1.05)+poker(192,88,14,'A','♥',1.12)+
         g(74,118,-12,.78,circle(0,0,19,yellow)+path('M-7 0H7M0-7V7','none',4));break;
     case 'klondike':
       art=g(84,96,-14,1,rect(-33,-48,70,100,8,ink)+rect(-36,-53,70,100,7,cream)+rect(-30,-47,58,88,5,blue)+
-        path('M-23 -4L0 -31L23 -4L0 23Z',cream))+poker(162,67,6,'K','♠',ink,.9)+
-        poker(178,90,6,'Q','♥',red,.9)+poker(196,114,6,'J','♣',ink,.9);break;
+        path('M-23 -4L0 -31L23 -4L0 23Z',cream))+poker(162,67,6,'K','♠',.9)+
+        poker(178,90,6,'Q','♥',.9)+poker(196,114,6,'J','♣',.9);break;
     case 'spider':
       art=web()+poker(118,95,-14,'K','♠')+poker(184,87,13,'Q','♠')+
         g(216,109,9,1.06,range(4).map(i=>path(`M-14 ${-12+i*8}l-15 ${-10+6*i}l-12 ${-8+7*i}M14 ${-12+i*8}l15 ${-10+6*i}l12 ${-8+7*i}`,'none',5)).join('')+
         circle(0,-12,21,ink)+circle(0,9,18,ink)+circle(-7,7,5,cream,0)+circle(7,7,5,cream,0)+circle(-7,8,2,ink,0)+circle(7,8,2,ink,0));break;
     case 'hearts':
-      art=poker(119,86,-15,'Q','♠',ink,1.05)+poker(194,89,14,'A','♥',red,1.1)+
+      art=poker(119,86,-15,'Q','♠',1.05)+poker(194,89,14,'A','♥',1.1)+
         g(152,126,-8,.67,path('M0 46C-9 36-53 8-51-15C-49-45-14-49 0-26C17-49 53-45 51-15C51 9 10 37 0 46Z',red,5)+text(6,'+1',30,cream));break;
     case 'reversi':
       art=smallGrid+disc(121,58,32,false)+disc(191,58,32,true)+disc(121,127,32,true)+disc(191,127,32,false)+
@@ -65,21 +68,21 @@ function cover({id,no,color}){
     case 'gomoku':
       art=smallGrid+disc(138,46,19,true)+disc(92,138,19,true)+disc(184,46,19,true)+disc(230,138,19,true)+
         range(5).map(i=>disc(46+46*i,92,18,false)).join('')+path('M46 92L230 92','none',4,yellow);break;
-    case 'sevens':art=poker(101,96,-24,'7','♠')+poker(214,93,23,'7','♣')+poker(155,79,-4,'7','♥',red,1.17);break;
+    case 'sevens':art=poker(101,96,-24,'7','♠')+poker(214,93,23,'7','♣')+poker(155,79,-4,'7','♥',1.17);break;
     case 'hockey':art=path('M-20 155L324 12M40 200L358 68','none',4,'#fff9df')+
        mallet(222,61,.78,red)+wing('M97 39l37 19M100 62l23 11M113 96l22-9')+g(154,81,-15,1,rect(-22,-9,44,25,12,ink)+rect(-20,-9,40,16,10,cream))+mallet(91,133,1.06,blue);break;
-    case 'blackjack':art=poker(131,90,-17,'A','♠',ink,1.2)+poker(207,86,14,'K','♦',red,1.16)+
+    case 'blackjack':art=poker(131,90,-17,'A','♠',1.2)+poker(207,86,14,'K','♦',1.16)+
        g(85,118,-22,1,circle(0,4,35,ink)+circle(0,0,35,red)+`<circle r="28" fill="none" stroke-width="8" stroke="white" stroke-dasharray="10 8"/>`+circle(0,0,22,yellow)+text(8,21,24));break;
-    case 'memory':art=g(116,83,-16,1,rect(-39,-47,81,116,8,ink)+rect(-43,-59,81,116,8,cream)+rect(-37,-53,69,104,5,blue)+text(18,'?',61,cream))+poker(200,90,16,'8','♦',red,1.1);break;
+    case 'memory':art=g(116,83,-16,1,rect(-39,-47,81,116,8,ink)+rect(-43,-59,81,116,8,cream)+rect(-37,-53,69,104,5,blue)+text(18,'?',61,cream))+poker(200,90,16,'8','♦',1.1);break;
     case 'volley':art=circle(232,73,51,'#fff7ae',0)+path('M0 136Q60 111 132 140T320 124V190H0',jade,0)+
       g(128,110,-15,1,circle(0,0,60,blue,5)+circle(7,12,46,cream,0)+circle(31,3,7,ink)+circle(50,17,11,yellow)+rect(-58,-36,116,14,5,red)+circle(-51,9,14,blue))+
       g(210,58,25,1,circle(0,0,34,yellow,4)+path('M-32 0Q-6-17 28 19Q-6 7-24 24Z',cream,2)+path('M-10-7Q8-20 0-33','none',4));break;
     case 'yacht':art=dice(91,106,-20,5,.96)+dice(151,60,6,1,1.14)+dice(219,108,24,6,1.12);break;
     case 'koi':art=[0,8,28].map((c,i)=>g(100+i*58,i===1?78:93,(i-1)*17,1,rect(-39,-59,85,129,3,ink)+rect(-42,-63,84,126,3,cream,5)+g(-39,-60,0,1,hanaArt[c].replace('<svg ','<svg width="78" height="120" ')))).join('');break;
-    case 'bridge':art=poker(94,95,-18,'5','♥',red)+poker(152,84,-3,'6','♥',red)+poker(213,88,14,'7','♥',red);break;
+    case 'bridge':art=poker(94,95,-18,'5','♥')+poker(152,84,-3,'6','♥')+poker(213,88,14,'7','♥');break;
     case 'hasami':art=board+piece(88,108,-17,.89,'歩')+piece(227,95,17,.89,'歩')+piece(157,70,174,1.06,'と');break;
-    case 'oldmaid':art=g(159,86,10,1.1,rect(-44,-58,98,132,9,ink)+rect(-50,-66,98,132,9,cream)+path('M-29-6L-44-44L-13-34L0-58L12-34L42-44L28-6Z',red)+circle(0,2,32,yellow)+circle(-13,-3,3,ink)+circle(13,-3,3,ink)+path('M-17 8Q0 31 17 8Z',cream)+text(55,'JOKER',19));break;
-    case 'pageone':art=poker(115,91,-17,'A','♣',ink,1.2)+poker(184,92,16,'A','♦',red,1.1)+g(229,63,13,1,path('M-32-29H32V19H-4L-21 35V19H-32Z',yellow,4)+text(11,'1!',38));break;
+    case 'oldmaid':art=poker(159,87,10,'JK','',1.36);break;
+    case 'pageone':art=poker(115,91,-17,'A','♣',1.2)+poker(184,92,16,'A','♦',1.1)+g(229,63,13,1,path('M-32-29H32V19H-4L-21 35V19H-32Z',yellow,4)+text(11,'1!',38));break;
     case 'sumo':art=shadow(155,138,125)+tofu(104,95,11,1.03,1)+tofu(212,95,-11,1.03,1)+path('M143 55l-12-35 22 17 8-27 9 27 21-17-13 35',yellow);break;
     case 'pro-wrestling':art=path('M0 91H320M0 116H320M0 142H320','none',6,cream)+tofu(122,105,-26,1.07)+tofu(191,65,34,1.05,1);break;
     case 'chinchiro':art=path('M45 81Q160 41 275 81Q251 154 160 160Q68 152 45 81Z',cream,4)+path('M45 81Q160 45 275 81Q160 134 45 81Z',blue,4)+dice(112,77,-24,1,.88)+dice(205,81,24,4,.9)+tofu(162,63,5,.85);break;
@@ -93,9 +96,10 @@ function cover({id,no,color}){
     case 'shogi':art=board+piece(197,79,13,1.15,'王')+tofu(122,105,-13,1.05);break;
     case 'lab':art=shadow(153,150,85)+tofu(153,99,-9,1.14)+path('M112 100L261 0M183 110L282 0','none',10,ink)+path('M112 100L261 0M183 110L282 0','none',5,'#ffde90');break;
   }
+  const stars=star(57,58,.86)+star(266,127,.77)+star(250,40,.48);
   return svg(`<defs><pattern id="dots${no}" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.6" fill="#12263d" opacity=".2"/></pattern></defs>
     ${rect(0,0,320,180,0,color,0)}
     <circle cx="152" cy="95" r="121" fill="white" opacity=".13"/>
     <path d="M0 145L320 36V180H0Z" fill="url(#dots${no})"/>
-    ${[2,3,6,8,10,11,13,15].includes(+no)?stripes:''}${art}${star(57,58,.86)}${star(266,127,.77)}${star(250,40,.48)}`,'0 0 320 180','boxart');
+    ${['hockey','sumo','yacht','spider','koi','bowling','hasami','nabe'].includes(id)?stripes:''}${usesDeck?stars+art:art+stars}`,'0 0 320 180','boxart');
 }

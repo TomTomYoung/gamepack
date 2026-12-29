@@ -19,7 +19,7 @@ function freecellStudio(redraw){
     stop();
     ports=[];
     win.innerHTML=header(close,'カード一覧　52枚',button('court','絵札を編集','primary'))+
-      '<div class="fc-note">札を選ぶとノードを編集できます。絵札は元のイラストとノード絵を切り替えられます。</div>'+
+      '<div class="fc-note">札を選んで編集できます。反映した絵柄は、このゲームパックのトランプ全種で共通です。</div>'+
       '<div class="deck-grid">'+range(52).map(i=>'<button class="fc-tile" data-card="'+i+'" aria-label="'+nameCard(i)+'を編集">'+
         deck.face(i)+'</button>').join('')+'</div>';
     win.scrollTop=menuY;

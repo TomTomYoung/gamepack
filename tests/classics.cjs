@@ -12,7 +12,7 @@ const box=vm.createContext({
   setTimeout:fn=>{callback=fn},clearTimeout:()=>{callback=null}
 });
 function run(s){return vm.runInContext(s,box)}
-for(const f of ['kit.js','games/cards.js','games/solitaire.js','games/hearts.js','games/stones.js']){
+for(const f of ['kit.js','games/cards.js','games/freecell-graph.js','games/freecell-court.js','games/freecell-deck.js','games/solitaire.js','games/hearts.js','games/stones.js']){
   run(readFileSync(join(__dirname,'..',f),'utf8'));
 }
 run(`

@@ -291,9 +291,7 @@ function solitaire(kind){
   }
   function face(c,covered=false){
     if(c===-1)return '<span class="weave"></span>';
-    if(free)return freecellDeck.face(c,covered);
-    const symbol=suits[suit(c)],r=ranks[rank(c)];
-    return `<span class="corner">${r}<i>${symbol}</i></span><strong>${symbol}</strong><span class="mirror">${r}</span>`;
+    return freecellDeck.face(c,covered);
   }
   function slot(k,targets,i){
     const a=s.piles[k],pile=i!==undefined,src=pile?k+':'+i:k;
@@ -305,7 +303,7 @@ function solitaire(kind){
     const label=title(k)+' '+(empty?'空き':hidden?'裏向き':nameCard(c));
     let content;
     if(!empty)content=face(hidden?-1:c,!top);
-    else if(goal)content=free?freecellDeck.homes[+k[1]]:suits[+k[1]];
+    else if(goal)content=freecellDeck.homes[+k[1]];
     else content=k[0]==='r'?'＋':kind==='klondike'&&k[0]==='t'?'K':'';
     return `<button class="scard ${cls}" data-place="${k}" data-act="${src}" aria-label="${label}" ${hidden?'disabled':''}>${content}</button>`;
   }
@@ -316,7 +314,7 @@ function solitaire(kind){
       free?'動かす札を選び、置き先を押します。Aは右上へ':spider?'同じマークを K から A までつなぎます':'左上の山札をめくるか、場の札を動かします');
     const stock=`<button class="scard stockpile ${s.stock.length?'down':'vacant'} ${tip==='stock'?'tip':''}" data-act="stock" aria-label="山札 残り${s.stock.length}枚" ${s.stock.length||s.piles.w.length?'':'disabled'}>${s.stock.length?face(-1)+`<b>${s.stock.length}</b>`:'↻'}</button>`;
     const trail=s.level===3?s.piles.w.slice(-3,-1):[];
-    const fan=trail.map(c=>`<span class="scard ${redSuit(c)?'ruby':''}">${face(c)}</span>`).join('');
+    const fan=trail.map(c=>`<span class="scard" role="img" aria-label="${nameCard(c)}">${face(c,true)}</span>`).join('');
     const left=free?s.cells.map(k=>slot(k,targets)).join(''):stock+(spider?'':`<div class="fan">${fan}${slot('w',targets)}</div>`);
     const right=spider?range(8).map(i=>`<span class="scard ${s.sets[i]===undefined?'vacant':redSuit(13*s.sets[i])?'ruby':''}">${s.sets[i]===undefined?'K':face(13*s.sets[i]+12)}</span>`).join(''):s.homes.map(k=>slot(k,targets)).join('');
     const cols=s.cols.map(k=>{
@@ -333,7 +331,7 @@ function solitaire(kind){
       <div class="solguide">${guide()}</div></div>
       <div class="solheads"><span role="status">${heading}</span><span>${spider?'完成':'組札'}　${done}</span></div>
       <div class="soltop">${left}<span class="between"></span>${right}</div>
-      <div class="solcols">${cols}</div>${line(msg)}${free?btn('deck','カード一覧・ノード編集'):''}</div>`);
+      <div class="solcols">${cols}</div>${line(msg)}${btn('deck','カード一覧・ノード編集')}</div>`);
   }
   function move(from,to){
     if(!record(()=>patienceMove(s,from,to))){
@@ -341,7 +339,7 @@ function solitaire(kind){
     }
   }
   function act(cmd){
-    if(free&&cmd==='deck'){
+    if(cmd==='deck'){
       if(playing){clearTimeout(job);offer()}
       if(searching){stopSolver();draw()}
       closeStudio=freecellStudio(draw);return;
