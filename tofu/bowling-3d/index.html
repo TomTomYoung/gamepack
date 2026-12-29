@@ -95,6 +95,123 @@ select{background:#13354c;border-radius:12px;border:1px solid #6b93a3;padding:10
  #app[data-food] #status,#app[data-food][data-side] #status{top:23%}
  #app[data-food] #foodTools,#app[data-food][data-side] #foodTools{top:calc(23% + 31px)}
 }
+/* The map uses the physical pin positions. During the timing stage it
+   expands without moving the main action or obscuring the power meter. */
+#route{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
+#stance,#targetBox{position:absolute;background:linear-gradient(148deg,#163652f7,#071a30f7);border:1px solid #7891a4;border-radius:16px;box-shadow:0 4px 13px #02101c4f}
+#stance{top:25%;left:2.5%;padding:7px;display:grid;gap:7px}
+#stance div{display:grid;grid-template-columns:1fr 1fr;background:#071629;padding:3px;border-radius:11px}
+#stance button{background:none;box-shadow:none;color:#c5d9e7;font-size:clamp(12px,1vw,15px);min-height:35px;border-radius:8px;padding:5px 11px}
+#stance button[aria-pressed=true]{color:#142437;background:#6ee5d5}
+#stance div+div button[aria-pressed=true]{background:#ffca62}
+#targetBox{top:21%;right:2.5%;width:clamp(174px,min(22vw,35vh),300px);padding:9px;z-index:3}
+#targetBox>div:first-child{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#e7f3f7;padding:0 4px 7px}
+#aimTitle{color:#ffcd67;font-size:14px}
+#map{display:block;width:100%;aspect-ratio:1.3;touch-action:none;cursor:crosshair;border-radius:9px;outline-offset:2px}
+#aimHelp{text-align:center;color:#d7e9ef;padding:6px 0 0;font-size:12px;white-space:nowrap}
+#cancelShot{position:absolute;right:3%;top:31%;z-index:4;border:1px solid #77a0ae;min-height:38px}
+#app[data-phase=aiming] #targetBox,#app[data-phase=power] #targetBox{left:50%;right:auto;transform:translate(-50%,-50%);top:44%;width:min(80vw,56vh,490px);padding:12px;background:#091e36fa;border-color:#eaca83}
+#app[data-phase=aiming] #aimHelp,#app[data-phase=power] #aimHelp{font-size:14px}
+#app[data-phase=power] #map,#app[data-phase=aiming] #map{cursor:default}
+#app[data-phase=power] #targetBox{width:min(71vw,42vh,355px);top:41%}
+#app[data-phase=aiming] #aimTitle,#app[data-phase=power] #aimTitle{font-size:16px}
+#app[data-player] #status{top:19%}
+#app[data-player] #foodTools{top:calc(19% + 41px)}
+#app[data-player] #lane{cursor:auto}
+#app[data-player] #bar{max-width:76vw}
+#app[data-phase=power] #meter{height:25px}
+#app[data-phase=power] #tip{font-size:16px}
+#app #status{gap:4px}
+#app[data-phase=ready] #tip{color:#fff7dc}
+#app #dock input:disabled{opacity:.66}
+#app[data-phase=aiming] #action{background:linear-gradient(#24b8a1,#008273);border-color:#a2f6e6;box-shadow:0 4px #074c50;text-shadow:0 1px #064035}
+#app[data-phase=power] #action{background:linear-gradient(#ffab27,#e45112);border-color:#ffe599}
+@media(max-height:745px) and (orientation:landscape){
+ #targetBox{top:22%;width:clamp(138px,31vh,225px);padding:6px}
+ #aimHelp{font-size:10px}
+ #stance{top:26%;gap:4px;padding:4px}
+ #stance button{min-height:28px}
+ #equip{bottom:20%}
+ #app[data-player] #status{top:21%}
+ #app[data-player] #foodTools{top:calc(21% + 31px)}
+}
+@media(max-height:530px) and (orientation:landscape){
+ #targetBox{top:22%;width:clamp(116px,33vh,152px);padding:4px;border-radius:10px}
+ #targetBox>div:first-child,#aimTitle{font-size:10px;padding-bottom:2px}
+ #targetBox #aimHelp{display:none}
+ #stance{top:26%;padding:3px}
+ #stance button{font-size:11px;min-height:26px;padding:4px 6px}
+ #equip,#app[data-food] #equip{bottom:20%}
+ #app #equip button{min-height:44px}
+ #app #equip b,#app #equip span{padding:2px;font-size:11px}
+ #app[data-phase=aiming] #targetBox,#app[data-phase=power] #targetBox{top:43%;padding:5px}
+ #app[data-phase=aiming] #targetBox{width:54vh}
+ #app[data-phase=power] #targetBox{width:42vh;top:38%}
+ #app[data-phase=power] #meter{height:15px}
+ #app[data-phase=power] #tip{font-size:11px}
+ #app[data-phase=power] #aimNote{font-size:9px}
+ #app[data-phase=aiming] #aimTitle,#app[data-phase=power] #aimTitle{font-size:11px}
+ #app[data-player] #status{top:15%}
+ #app[data-player] #foodTools{top:calc(15% + 28px)}
+}
+@media(max-width:780px) and (orientation:portrait){
+ #stance{left:8px;top:max(172px,23%);gap:4px;padding:4px;width:42%;max-width:192px}
+ #stance div{padding:2px}
+ #stance button{font-size:12px;min-height:33px;padding:3px}
+ #targetBox{right:8px;top:max(172px,23%);width:clamp(146px,49%,238px);padding:6px;border-radius:12px}
+ #targetBox>div:first-child,#aimTitle{font-size:11px;padding:0 2px 4px}
+ #aimHelp{font-size:10px}
+ #app #equip,#app[data-food] #equip{inset:max(261px,calc(23% + 89px)) auto auto 8px;width:42%;max-width:192px;gap:4px}
+ #app #equip button,#app[data-food] #equip button{flex:1;width:auto;min-height:51px;border-width:1px}
+ #app #equip span,#app #equip b{padding:4px 1px;font-size:11px}
+ #app #equip b{max-height:29px}
+ #app #status,#app[data-food] #status,#app[data-food][data-side] #status{top:max(135px,18.5%)}
+ #app #status span{font-size:10px;padding:4px 8px}
+ #app #foodTools,#app[data-food] #foodTools,#app[data-food][data-side] #foodTools{left:8px;transform:none;top:max(322px,calc(23% + 154px));width:42%;gap:4px;max-width:192px}
+ #app #foodTools button,#app[data-food] #foodTools button{flex:1;font-size:11px;padding:4px 2px;min-height:30px}
+ #app #angle,#app[data-food] #angle{min-width:0}
+ #app[data-phase=aiming] #targetBox{width:min(94vw,54vh);top:46%}
+ #app[data-phase=power] #targetBox{width:min(81vw,40vh);top:43%}
+ #app[data-phase=power] #tip{font-size:13px}
+ #cancelShot{top:137px;font-size:12px;padding:3px 11px;min-height:29px}
+ #app #bar{max-width:94vw}
+ #app #tip{font-size:11px}
+}
+@media(max-height:745px) and (orientation:portrait){
+ #app #status,#app[data-food] #status,#app[data-food][data-side] #status{top:131px}
+ #stance,#targetBox{top:158px}
+ #stance button{font-size:11px;min-height:27px}
+ #app #equip,#app[data-food] #equip{top:235px}
+ #app #foodTools,#app[data-food] #foodTools,#app[data-food][data-side] #foodTools{top:294px}
+ #app[data-phase=aiming] #targetBox{top:47%;width:min(91vw,47vh)}
+ #app[data-phase=power] #targetBox{top:44%;width:36vh}
+ #app[data-phase=power] #aimHelp,#app[data-phase=aiming] #aimHelp{font-size:11px}
+}
+@media(orientation:landscape){
+ #app[data-player] #status{top:max(83px,12%)}
+ #app[data-player] #foodTools{top:calc(25% + 128px);left:2.5%;transform:none}
+ #app[data-phase=aiming] #targetBox,#app[data-phase=power] #targetBox{left:auto;right:5%;transform:translateY(-50%);width:min(39vw,55vh,470px);top:43%}
+ #app[data-phase=power] #targetBox{width:min(31vw,42vh,345px)}
+ #cancelShot{left:3%;right:auto}
+}
+@media(max-height:650px) and (orientation:landscape){
+ #app[data-player] #foodTools{top:49%}
+ #app[data-player] #status{top:14%}
+ #app[data-phase=power] #targetBox{top:39%}
+ #app[data-phase=aiming] #targetBox{top:45%}
+ #app[data-phase=ready] #targetBox{max-height:41vh}
+}
+@media(max-width:780px) and (orientation:portrait){
+ #app[data-food] #foodTools,#app[data-food][data-side] #foodTools{top:max(133px,18%);left:8px}
+ #app[data-food] #status,#app[data-food][data-side] #status{left:auto;right:8px;top:max(136px,18.5%)}
+ #app[data-player] #bar{max-width:95vw}
+}
+@media(max-height:580px) and (orientation:landscape){
+ #app[data-phase=ready] #targetBox{top:23%}
+ #app[data-phase=ready] #aimHelp{display:none}
+ #app[data-player] #foodTools{top:46%}
+ #app[data-player] #foodTools button{font-size:10px}
+}
 </style></head>
 <body><main id="app">
 <canvas id="lane" aria-label="3Dレーン。左右にドラッグして狙いを変更"></canvas>
@@ -102,15 +219,26 @@ select{background:#13354c;border-radius:12px;border:1px solid #6b93a3;padding:10
 <nav><button id="help">遊び方</button><button id="mute">音 入</button><button id="reset">最初から</button></nav></header>
 <div id="hud"><label>スコア</label><strong id="score">0</strong><label id="best"></label></div>
 <div id="extras"><button id="replay" disabled>リプレイ</button><button id="view">視点　追尾</button></div>
+<canvas id="route" aria-hidden="true" hidden></canvas>
+<section id="stance" aria-label="視点と投げ方">
+ <div><button id="ballMode" aria-pressed="true">ボール</button><button id="playerMode" aria-pressed="false">投球者</button></div>
+ <div><button id="under" aria-pressed="true">アンダー</button><button id="over" aria-pressed="false">オーバー</button></div>
+</section>
+<section id="targetBox" aria-label="狙いの設定">
+ <div><strong id="aimTitle">狙い</strong><span id="aimNote">上から見たピン</span></div>
+ <canvas id="map" tabindex="0" aria-label="ピンを真上から見た図。タップ・ドラッグ・矢印キーで狙いの中心を決めます"></canvas>
+ <div id="aimHelp">図をタップして中心を指定</div>
+</section>
+<button id="cancelShot" hidden>やり直す</button>
 <div id="status"></div><div id="callout" hidden><strong></strong><span></span></div>
 <div id="foodTools" hidden><button id="angle">向き　横 ↻</button><button id="hulls" aria-pressed="false">判定表示</button></div>
 <div id="equip"><button id="ball"><span>球を選ぶ ▾</span><b></b><small></small></button><button id="pins"><span>ピンを選ぶ ▾</span><b></b><small></small></button></div>
 <div id="dock">
 <div id="bar"><span id="tip"></span><div id="meter" hidden><i></i></div></div>
 <label>立ち位置<output id="startOut"></output><input id="start" type="range" min="-3.8" max="3.8" value="0" step=".1"></label>
-<label>狙い<output id="aimOut"></output><input id="aim" type="range" min="-8" max="8" value="0" step=".05"></label>
+<label>狙い左右<output id="aimOut"></output><input id="aim" type="range" min="-6.7" max="6.7" value="0" step=".05"></label>
 <label>回転<output id="spinOut"></output><input id="spin" type="range" min="-100" max="100" step="5" value="0"></label>
-<button id="action">ゲージ開始</button></div>
+<button id="action">投球開始</button></div>
 <div id="load">3Dレーンを準備中…</div>
 </main><dialog id="sheet"><div class="top"><h2></h2><button class="close">閉じる ×</button></div><div id="content"></div></dialog>
 <script>addEventListener('error',e=>{const l=document.querySelector('#load');if(l&&!l.hidden)l.textContent='3Dの起動に失敗しました。WebGL 2 を有効にして開いてください。 '+e.message})</script>
@@ -718,13 +846,34 @@ const Alley=(()=>{
   const x=moment/total,side=kg*(normal/total-x*x);
   return {x,inertia:V(kg*axial/total,side,side)}
  }
+ // Pin map coordinates in decimetres: depth is measured from the head pin
+ // towards the pit. The drifting centre passes back through the fixed target.
+ const markerRadius=.94;
+ function cursor(ms){
+  const t=Math.max(0,ms)/1000,beat=(t-.92)/1.44;
+  const amp=Math.sin(Math.PI*beat),phase=2.08*t+.73*Math.sin(3.07*t);
+  const x=amp*(2.08*Math.cos(phase)+.52*Math.sin(6.12*t));
+  const depth=amp*(1.88*Math.sin(phase)+.42*Math.cos(5.24*t));
+  return {x,depth}
+ }
+ function lock(x,depth,offset){
+  const exact=Math.hypot(offset.x,offset.depth)<=markerRadius*.22;
+  return {target:x+(exact?0:offset.x),depth:depth+(exact?0:offset.depth),exact}
+ }
+ function launch(c){
+  const a=aim(c);
+  // Tilt determines the support height. Both camera modes use this release.
+  if(!c.style)return {...a,vy:0};
+  const over=c.style==='over',pitch=over?(.128+.016*(c.depth||0)):(-.043+.011*(c.depth||0));
+  return {...a,y:over?18.6:a.y+1.62,vy:c.speed*10*Math.sin(pitch)}
+ }
  function aim(cfg){
   if(cfg.ball?.sushi){
    const {y,q}=SushiBody.pose(cfg.ball,false,cfg.heading);
-   return {x:cfg.start,y,z:0,q,slope:(cfg.target-cfg.start)/head}
+   return {x:cfg.start,y,z:0,q,slope:(cfg.target-cfg.start)/(head+(cfg.depth||0))}
   }
   const t=cfg.boiled?cfg.tilt:0;
-  return {x:cfg.start,y:cfg.boiled?Math.max(...stations.map(o=>o.r-o.x*Math.sin(t)))+.01:radius+.012,z:0,q:qz(t),slope:(cfg.target-cfg.start)/head}
+  return {x:cfg.start,y:cfg.boiled?Math.max(...stations.map(o=>o.r-o.x*Math.sin(t)))+.01:radius+.012,z:0,q:qz(t),slope:(cfg.target-cfg.start)/(head+(cfg.depth||0))}
  }
  // Four convex sections of revolution give the pin a real waist and a flat foot.
  const bands=[[0,4],[4,9],[9,11],[11,16]];
@@ -789,7 +938,7 @@ const Alley=(()=>{
    const col=world.createCollider(mat(shape,grip,bounce),o.b);
    bodyByCollider.set(col.handle,o);return col
   }
-  const start=aim(cfg),bm=cfg.ball;
+  const start=launch(cfg),bm=cfg.ball;
   const ball=put(B.dynamic().setTranslation(start.x,start.y,0).setRotation(start.q)
     .setCcdEnabled(true).setLinearDamping(.009).setAngularDamping(.028),'ball',-1);
   const food=bm.sushi&&SushiBody.build(bm.sushi);
@@ -804,14 +953,14 @@ const Alley=(()=>{
    }
    if(Math.abs(ball.b.mass()-bm.kg)>.001)throw Error('卵の質量が設定値と一致しません')
   }else attach(ball,C.ball(radius),bm.kg,bm.mu,bm.e,false);
-  const speed=cfg.speed*10,az=Math.atan(start.slope),vx=speed*Math.sin(az),vz=-speed*Math.cos(az);
+  const speed=Math.sqrt((cfg.speed*10)**2-start.vy**2),az=Math.atan(start.slope),vx=speed*Math.sin(az),vz=-speed*Math.cos(az);
   // Use the size in the direction of travel for the initial rotation. Once
   // released, the actual contact points with the lane determine the tumble.
   const rolling=food&&['roll','hand'].includes(bm.sushi.family);
   const yaw=az+(rolling?0:cfg.heading||0);
   const rollRadius=rolling&&cfg.heading>1?food.depth*.5:food?Math.hypot(food.height,food.width*Math.abs(Math.sin(yaw))+food.depth*Math.abs(Math.cos(yaw)))/2:radius;
   const forward=rolling&&cfg.heading>1?.72:food?.085:cfg.boiled?.89:.73;
-  ball.b.setLinvel(V(vx,0,vz),true);
+  ball.b.setLinvel(V(vx,start.vy,vz),true);
   ball.b.setAngvel(V(vz/rollRadius*forward,cfg.spin*2,-vx/rollRadius*forward-cfg.spin*speed*(food?.18:.41)/rollRadius),true);
   for(const place of cfg.rack){
    const {id,x,z}=place;
@@ -912,7 +1061,7 @@ const Alley=(()=>{
   queue.free();world.free();
   return result
  }
- return {head,edge,stations,massProperties,line,radius,egg,eggX,aim,fragments,rack,simulate,clamp}
+ return {head,edge,stations,massProperties,line,radius,egg,eggX,aim,launch,markerRadius,cursor,lock,fragments,rack,simulate,clamp}
 })();
 </script>
 <script>
@@ -5606,13 +5755,34 @@ const Alley=(()=>{
   const x=moment/total,side=kg*(normal/total-x*x);
   return {x,inertia:V(kg*axial/total,side,side)}
  }
+ // Pin map coordinates in decimetres: depth is measured from the head pin
+ // towards the pit. The drifting centre passes back through the fixed target.
+ const markerRadius=.94;
+ function cursor(ms){
+  const t=Math.max(0,ms)/1000,beat=(t-.92)/1.44;
+  const amp=Math.sin(Math.PI*beat),phase=2.08*t+.73*Math.sin(3.07*t);
+  const x=amp*(2.08*Math.cos(phase)+.52*Math.sin(6.12*t));
+  const depth=amp*(1.88*Math.sin(phase)+.42*Math.cos(5.24*t));
+  return {x,depth}
+ }
+ function lock(x,depth,offset){
+  const exact=Math.hypot(offset.x,offset.depth)<=markerRadius*.22;
+  return {target:x+(exact?0:offset.x),depth:depth+(exact?0:offset.depth),exact}
+ }
+ function launch(c){
+  const a=aim(c);
+  // Tilt determines the support height. Both camera modes use this release.
+  if(!c.style)return {...a,vy:0};
+  const over=c.style==='over',pitch=over?(.128+.016*(c.depth||0)):(-.043+.011*(c.depth||0));
+  return {...a,y:over?18.6:a.y+1.62,vy:c.speed*10*Math.sin(pitch)}
+ }
  function aim(cfg){
   if(cfg.ball?.sushi){
    const {y,q}=SushiBody.pose(cfg.ball,false,cfg.heading);
-   return {x:cfg.start,y,z:0,q,slope:(cfg.target-cfg.start)/head}
+   return {x:cfg.start,y,z:0,q,slope:(cfg.target-cfg.start)/(head+(cfg.depth||0))}
   }
   const t=cfg.boiled?cfg.tilt:0;
-  return {x:cfg.start,y:cfg.boiled?Math.max(...stations.map(o=>o.r-o.x*Math.sin(t)))+.01:radius+.012,z:0,q:qz(t),slope:(cfg.target-cfg.start)/head}
+  return {x:cfg.start,y:cfg.boiled?Math.max(...stations.map(o=>o.r-o.x*Math.sin(t)))+.01:radius+.012,z:0,q:qz(t),slope:(cfg.target-cfg.start)/(head+(cfg.depth||0))}
  }
  // Four convex sections of revolution give the pin a real waist and a flat foot.
  const bands=[[0,4],[4,9],[9,11],[11,16]];
@@ -5677,7 +5847,7 @@ const Alley=(()=>{
    const col=world.createCollider(mat(shape,grip,bounce),o.b);
    bodyByCollider.set(col.handle,o);return col
   }
-  const start=aim(cfg),bm=cfg.ball;
+  const start=launch(cfg),bm=cfg.ball;
   const ball=put(B.dynamic().setTranslation(start.x,start.y,0).setRotation(start.q)
     .setCcdEnabled(true).setLinearDamping(.009).setAngularDamping(.028),'ball',-1);
   const food=bm.sushi&&SushiBody.build(bm.sushi);
@@ -5692,14 +5862,14 @@ const Alley=(()=>{
    }
    if(Math.abs(ball.b.mass()-bm.kg)>.001)throw Error('卵の質量が設定値と一致しません')
   }else attach(ball,C.ball(radius),bm.kg,bm.mu,bm.e,false);
-  const speed=cfg.speed*10,az=Math.atan(start.slope),vx=speed*Math.sin(az),vz=-speed*Math.cos(az);
+  const speed=Math.sqrt((cfg.speed*10)**2-start.vy**2),az=Math.atan(start.slope),vx=speed*Math.sin(az),vz=-speed*Math.cos(az);
   // Use the size in the direction of travel for the initial rotation. Once
   // released, the actual contact points with the lane determine the tumble.
   const rolling=food&&['roll','hand'].includes(bm.sushi.family);
   const yaw=az+(rolling?0:cfg.heading||0);
   const rollRadius=rolling&&cfg.heading>1?food.depth*.5:food?Math.hypot(food.height,food.width*Math.abs(Math.sin(yaw))+food.depth*Math.abs(Math.cos(yaw)))/2:radius;
   const forward=rolling&&cfg.heading>1?.72:food?.085:cfg.boiled?.89:.73;
-  ball.b.setLinvel(V(vx,0,vz),true);
+  ball.b.setLinvel(V(vx,start.vy,vz),true);
   ball.b.setAngvel(V(vz/rollRadius*forward,cfg.spin*2,-vx/rollRadius*forward-cfg.spin*speed*(food?.18:.41)/rollRadius),true);
   for(const place of cfg.rack){
    const {id,x,z}=place;
@@ -5800,7 +5970,7 @@ const Alley=(()=>{
   queue.free();world.free();
   return result
  }
- return {head,edge,stations,massProperties,line,radius,egg,eggX,aim,fragments,rack,simulate,clamp}
+ return {head,edge,stations,massProperties,line,radius,egg,eggX,aim,launch,markerRadius,cursor,lock,fragments,rack,simulate,clamp}
 })();
 
 </script>
@@ -6199,6 +6369,11 @@ const LaneView=(()=>{
  }
  const sideSkin=new T.MeshLambertMaterial({map:tex(8,128,c=>{c.fillStyle='#aaaba9';c.fillRect(0,0,8,128);c.fillStyle='#9a4237';c.fillRect(0,36,8,6);c.fillRect(0,45,8,6)})});
  for(let j=-3;j<=3;j++)buildLane(j);
+ // Approach, with enough room for the final two strides.
+ const apron=mesh(sceneGroup,plane,new T.MeshStandardMaterial({map:timber,color:0xc09978,roughness:.48}),0,-.025,32);
+ apron.rotation.x=-Math.PI/2;apron.scale.set(150,40.1,1);
+ box(sceneGroup,dark,10.65,.025,.23,0,.015,.235);
+ for(let i=-3;i<=3;i++)box(sceneGroup,dark,.148,.025,.148,i*1.53,.015,10.75);
  const fill=new T.DirectionalLight(0xfff1e1,.63);fill.position.set(4,-4,16);scene.add(fill);
  box(sceneGroup,dark,166,80,2,0,15,-207);
  for(let k=0;k<6;k++)box(sceneGroup,[red,cyan,gold][k%3],155,1,1,0,17+k*2,-196);
@@ -6296,6 +6471,164 @@ const LaneView=(()=>{
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pts,3));g.setIndex(ix);g.computeVertexNormals();return g
  }
  const chunks=Alley.fragments.map(chunk);
+ // An articulated right-handed bowler. Coordinates are local to the release
+ // point and in decimetres throughout, including the ball held in the hand.
+ function makeBowler(){
+  const root=group(),cloth=matte('#174865'),trim=matte('#0e253c'),twill=matte('#102942');
+  const coral=matte('#f15b37'),sun=matte('#ffb540'),cream=matte('#fff2cf'),skin=matte('#da9267');
+  const hair=matte('#102038'),locks=matte('#183553'),rubber=matte('#12202b');
+  const unit=new T.SphereGeometry(1,22,15),axis=V(0,1,0);
+  const at=(p,x,y,z)=>{const o=group(p);o.position.set(x,y,z);return o};
+  function orb(p,m,x,y,z,a,b,c){
+   const o=mesh(p,unit,m,x,y,z);o.scale.set(a,b,c);return o
+  }
+  function section(p,m,rows){
+   const pos=[],ix=[],n=30;
+   rows.forEach(([y,w,d],j)=>{
+    for(let i=0;i<n;i++){
+     const a=i*2*Math.PI/n,l=j*n+i,r=j*n+(i+1)%n;
+     pos.push(Math.cos(a)*w,y,Math.sin(a)*d);
+     if(j)ix.push(l-n,l,r,r,r-n,l-n)
+    }
+   });
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(ix);g.computeVertexNormals();
+   return mesh(p,g,m)
+  }
+  function bone(parent,m,lo,hi){
+   const p=group(parent);
+   mesh(p,new T.CylinderGeometry(hi,lo,1,18),m,0,.5,0);
+   return p
+  }
+  const point=(o,a,b)=>{
+   const d=b.clone().sub(a);o.position.copy(a);o.scale.y=d.length();o.quaternion.setFromUnitVectors(axis,d.normalize())
+  };
+  const trunk=group(root);
+  orb(trunk,twill,0,.12,0,1.57,1.14,1.06);
+  section(trunk,cloth,[[.19,1.59,1.07],[.55,1.66,1.10],[1.8,1.45,.96],[3.72,1.81,1.155],[4.85,2.02,1.08],[5.23,1.86,.98],[5.61,.85,.77]]);
+  section(trunk,coral,[[.25,1.61,1.09],[.52,1.69,1.14]]);
+  section(trunk,cream,[[.53,1.68,1.13],[.62,1.68,1.122]]);
+  section(trunk,coral,[[4.63,2.017,1.127],[5.22,1.89,1.014],[5.62,.85,.79]]);
+  section(trunk,sun,[[4.51,2.00,1.134],[4.64,2.018,1.128]]);
+  section(trunk,trim,[[5.52,1.04,.82],[5.92,.77,.74]]);
+  const patch=tex(256,292,(c,w,h)=>{
+   c.textAlign='center';c.fillStyle='#fff7d3';c.font='900 44px sans-serif';c.fillText('TOFU',128,60);
+   c.font='italic 1000 168px sans-serif';c.fillText('07',122,213);
+   for(let i=0;i<3;i++){c.fillStyle=i===1?'#ffb839':'#ff6c49';c.fillRect(61+i*49,245,39,11)}
+  });
+  const badge=mesh(trunk,new T.PlaneGeometry(2.35,2.68),new T.MeshBasicMaterial({map:patch,transparent:true,depthWrite:false}),0,3.25,1.162);
+  badge.rotation.x=.048;
+  const neck=at(trunk,0,5.45,0);
+  orb(neck,skin,0,.54,0,.68,.84,.62);
+  const head=at(neck,0,1.89,-.115);
+  orb(head,skin,0,-.115,-.11,1.17,1.439,1.156);
+  orb(head,skin,0,-.38,-1.224,.182,.2,.204);
+  orb(head,hair,0,.376,.224,1.296,1.335,1.274);
+  orb(head,hair,0,-.05,.645,1.087,1.094,.812);
+  for(const s of [-1,1]){
+   orb(head,skin,1.125*s,-.28,-.025,.253,.367,.217);
+   orb(head,hair,.498*s,-.193,-1.136,.091,.136,.073);
+   orb(head,hair,.508*s,.065,-1.152,.265,.059,.061).rotation.z=s*.13;
+   orb(head,locks,s*1.067,.49,-.223,.246,.82,.564).rotation.x=.18
+  }
+  for(let i=-3;i<=3;i++){
+   const x=i*.311;
+   orb(head,i%2===0?locks:hair,x,.936-.26*x*x,-.615+.241*x*x,.406,.868,.683).rotation.z=-.35;
+   orb(head,i%2===0?hair:locks,x,.428-.107*x*x,1.13-.346*x*x,.332,.896,.41).rotation.z=-.28
+  }
+  orb(head,hair,0,-.761,-1.154,.224,.038,.052);
+  const limbs=[];
+  const shade=new T.MeshBasicMaterial({map:shadowMap,transparent:true,opacity:.8,depthWrite:false});
+  function footShadow(w,d){
+   const o=mesh(root,plane,shade);o.rotation.x=-Math.PI/2;o.scale.set(w,d,1);return o
+  }
+  const shadeBody=footShadow(10,7);
+  const local=(x,y,z)=>V(x,y,z).applyQuaternion(trunk.quaternion).add(trunk.position);
+  for(const sign of [-1,1]){
+   const shoulder=orb(root,coral,0,0,0,.735,.735,.735),upper=bone(root,cloth,.735,.49);
+   const sleeve=bone(root,coral,.735,.642),hem=bone(root,cream,.662,.64);
+   const elbow=orb(root,skin,0,0,0,.48,.48,.48),fore=bone(root,skin,.48,.34);
+   const cuff=bone(root,trim,.395,.366),line=bone(root,sun,.398,.388);
+   const hand=group(root);
+   orb(hand,skin,0,0,0,.453,.57,.29);
+   for(let i=-1.5;i<2;i++){
+    orb(hand,skin,i*.19,.45-.064*Math.abs(i),-.052,.112,.354,.132).rotation.x=-.31
+   }
+   orb(hand,skin,-sign*.36,.138,-.12,.148,.367,.172).rotation.z=sign*.49;
+   const thigh=bone(root,twill,.861,.59),knee=orb(root,twill,0,0,0,.593,.619,.602);
+   const shin=bone(root,trim,.585,.414),sock=bone(root,cream,.456,.442);
+   const shoe=group(root),foot=footShadow(3.5,5.1);
+   orb(shoe,rubber,0,.20,-.49,.659,.185,1.463);
+   orb(shoe,cream,0,.379,-.49,.659,.266,1.452);
+   orb(shoe,coral,0,.644,-.396,.62,.402,1.325);
+   orb(shoe,trim,0,.89,-.051,.535,.31,.764);
+   orb(shoe,cream,0,.647,-1.36,.529,.23,.447);
+   for(let j=0;j<3;j++)orb(shoe,cream,0,1.053-.057*j,-.619-j*.18,.392,.055,.078);
+   for(const s of [-1,1])orb(shoe,sun,s*.583,.674,-.337,.058,.115,.534).rotation.x=-.196;
+   // Two-link IK with an explicit elbow/knee pole. Only the shoulder and
+   // hand are keyframed. The elbow stays on the same side of the arm.
+   function bend(a,b,pole,l,r){
+    const d=b.clone().sub(a),dist=Math.max(.01,d.length());d.normalize();
+    const u=Alley.clamp((l*l-r*r+dist*dist)/(2*dist),.04,dist);
+    const p=pole.addScaledVector(d,-d.dot(pole)).normalize();
+    return a.clone().addScaledVector(d,u).addScaledVector(p,Math.sqrt(Math.max(0,l*l-u*u)))
+   }
+   limbs.push((wrist,sole,footYaw,toe,elbowDir)=>{
+    const arm=local(1.814*sign,4.875,0),hip=local(.744*sign,.2,0),ankle=sole.clone().add(V(0,.88,0));
+    const joint=bend(arm,wrist,elbowDir,3.14,3.04);
+    shoulder.position.copy(arm);point(upper,arm,joint);point(sleeve,arm,arm.clone().lerp(joint,.68));point(hem,arm.clone().lerp(joint,.64),arm.clone().lerp(joint,.71));
+    elbow.position.copy(joint);point(fore,joint,wrist);point(cuff,joint.clone().lerp(wrist,.76),wrist);point(line,joint.clone().lerp(wrist,.8),joint.clone().lerp(wrist,.86));
+    hand.position.copy(wrist);hand.quaternion.setFromUnitVectors(axis,wrist.clone().sub(joint).normalize());
+    const leg=bend(hip,ankle,V(sign*.25,0,-1),4.27,4.14);
+    point(thigh,hip,leg);knee.position.copy(leg);point(shin,leg,ankle);point(sock,leg.clone().lerp(ankle,.82),ankle);
+    shoe.position.copy(sole);shoe.rotation.set(toe,footYaw,0,'YXZ');foot.position.set(sole.x,.044,sole.z-.37)
+   })
+  }
+  const ease=(t,a,b)=>{const u=Alley.clamp((t-a)/(b-a),0,1);return u*u*(3-2*u)};
+  function spline(keys,t){
+   let j=keys.findIndex(k=>k[0]>t);
+   if(j<0)return V(...keys.at(-1).slice(1));
+   if(!j)return V(...keys[0].slice(1));
+   const a=keys[j-1],b=keys[j],c=keys[Math.max(0,j-2)],d=keys[Math.min(keys.length-1,j+1)];
+   const dt=b[0]-a[0],u=(t-a[0])/dt;
+   return V(...[1,2,3].map(i=>a[i]+(b[i]-a[i])*u*u*(3-2*u)+dt*u*(1-u)*((1-u)*(b[i]-c[i])/(b[0]-c[0])-u*(d[i]-a[i])/(d[0]-a[0]))))
+  }
+  function pose(c,t,ball){
+   const over=c.style==='over',a=Alley.launch(c),swing=ease(t,-.94,-.4),end=ease(t,-.42,.05),after=ease(t,.02,.43);
+   root.position.x=c.start;
+   const first=ease(t,-1.36,-.79),second=ease(t,-.82,-.12);
+   const z=9.25-3.75*first-3.33*second-.51*end;
+   const crouch=swing*(1-.34*after);
+   trunk.position.set(-2.04+.18*first-.47*second,8.60-(over?.56:2.25)*crouch-.18*end+(over?0:Math.min(0,a.y-2.71)*end*(1-after)),z);
+   trunk.rotation.set(-.14-(over?.09:.72)*crouch-(over?.17:.12)*end-(over?.36:0)*after,.16+.50*swing-1.09*end,.03-(over?.036:.158)*second,'YXZ');
+   neck.rotation.x=-trunk.rotation.x*.71;neck.rotation.y=-trunk.rotation.y*.76;
+   shadeBody.position.set(-2.08,.034,z);
+   const drag=ease(t,-.31,.17);
+   const left=V(-2.91+.85*second,.48*Math.sin(second*Math.PI),8.74-7.62*second);
+   const right=V(-1.18-.06*first-2.69*drag,.55*Math.sin(first*Math.PI)+1.34*drag,10.34-4.76*first+1.39*drag);
+   const lpos=local(-1.82,4.8,0).add(spline([[-1.5,3.31,-.69,-3.47],[-1.1,1.12,-2.08,-4.12],[-.72,-3.36,-1.14,-3.41],[-.35,-5.74,-.64,-1.2],[0,-5.38,-.33,2.57],[.52,-3.54,-2.26,3.21]],t));
+   limbs[0](lpos,left,.078,0,V(-1,-.85,.54));
+   const arm=local(1.814,4.875,0);
+   const hold=spline(over?
+    [[-1.42,.64,-.69,-3.38],[-1.11,-.36,-1.26,-4.04],[-.81,2,-.33,-1.61],[-.56,2.99,1.79,2.29],[-.33,2.67,3.32,3.53],[-.12,.64,4.57,3.67],[0,1.2,5.72,-1.33]]:
+    [[-1.42,.64,-.69,-3.38],[-1.04,.09,-2.44,-4.17],[-.79,.4,-6.03,.94],[-.47,1.33,-3.23,5.85],[-.35,1.64,-2.72,6.34],[-.18,.38,-4.87,5.59],[0,.45,-6.45,.01]],t).add(arm);
+   const release=V(0,a.y,0),lineUp=ease(t,-.104,0);
+   // Match the hand to the release point, then leave flight to the solver.
+   const held=hold.lerp(release.clone().add(V(a.slope*c.speed*10*t,a.vy*t,-c.speed*10*t/(1+26*Math.abs(t)))),lineUp);
+   const grip=spline(over?[[-1.5,-.07,-1.07,.31],[-.37,-.58,-.62,.52],[0,-.035,-.31,1.064]]:
+    [[-1.5,-.07,-1.07,.31],[-.82,-.099,.9,.12],[-.38,.07,.54,-.84],[0,.046,.44,1.015]],t);
+   const wrist=t<=0?held.clone().add(grip):spline(over?
+     [[0,-.035,a.y-.31,1.064],[.087,-.02,16.51,-3.12],[.228,-2.1,11.76,-4.91],[.59,-3.67,8.29,-2.65]]:
+     [[0,.046,a.y+.44,1.015],[.084,.21,4.85,-4.33],[.244,.42,9.34,-6.28],[.47,-.13,12.89,-4.87],[.71,-.47,12.3,-4.2]],t);
+   const reach=wrist.clone().sub(arm);
+   if(reach.length()>6.29){
+    wrist.copy(arm).add(reach.setLength(6.29));
+    if(t<=0)held.copy(wrist).sub(grip)
+   }
+   limbs[1](wrist,right,-.26-.75*drag,-.46*drag,V(.26,-1,.24).lerp(over?V(1.2,-.41,.6):V(.44,-.42,1),first));
+   if(t<=0&&ball){ball.position.copy(held);ball.position.x+=c.start;ball.quaternion.copy(a.q)}
+  }
+  return {root,pose}
+ }
  const stage=group(),guide=group(),actors=[];
  const shadowMat=new T.MeshBasicMaterial({map:shadowMap,transparent:true,depthWrite:false,opacity:.79});
  const gmat=new T.MeshBasicMaterial({color:0xfffbca,transparent:true,opacity:.87});
@@ -6304,6 +6637,12 @@ const LaneView=(()=>{
   const o=mesh(guide,plane,gmat);o.scale.set(.082+i*.004,.95+i*.024,1);o.rotation.x=-Math.PI/2;return o
  });
  let mode=0,cfg,ballZ=0,lastTime=0;
+ const player=makeBowler();
+ let releaseTime=-1.42;
+ function wind(c,t){
+  cfg=c;releaseTime=t;guide.visible=false;
+  if(c.player){player.pose(c,t,actors[0].node);ground(actors[0])}
+ }
  const shared=new Set([shape(),plane,...chunks]);
  function clear(){
   const mats=new Set();
@@ -6397,16 +6736,17 @@ const LaneView=(()=>{
   update(c);lastTime=0;
  }
  function update(c){
-  cfg=c;ballZ=0;guide.visible=true;
+  cfg=c;ballZ=0;guide.visible=true;releaseTime=-1.42;
   const a=Alley.aim(c),b=actors[0];
-  b.node.position.set(a.x,a.y,0);b.node.quaternion.copy(a.q);ground(b);
+  b.node.position.set(a.x,a.y,0);b.node.quaternion.copy(a.q);if(c.player)player.pose(c,releaseTime,b.node);ground(b);
   dots.forEach((o,i)=>{
    const d=2+i*3.4;
    o.position.set(a.x+d*a.slope,.037,-d);o.visible=Math.abs(o.position.x)<E
-  });ring.position.set(c.target,.04,-H+3.3)
+  });ring.position.set(c.target,.04,-H-(c.depth||0))
  }
  function frame(roll,t){
-  guide.visible=false;lastTime=t;
+  guide.visible=false;lastTime=t;releaseTime=t;
+  if(cfg.player&&t<.66)player.pose(cfg,t);
   const u=t*60,i=Math.min(roll.frames.length-1,Math.floor(u)),s=roll.frames[i],n=roll.frames[i+1]||s,f=u-i;
   while(actors.length<roll.objects.length)create(roll.objects[actors.length]);
   for(let j=0;j<actors.length;j++){
@@ -6432,12 +6772,20 @@ const LaneView=(()=>{
  const smooth=x=>{x=Alley.clamp(x,0,1);return x*x*(3-2*x)};
  function camera(){
   const dist=Alley.clamp(-ballZ,0,H),s=smooth((dist-H+64)/55),mobile=aspect<.85;
+  const viewing=cfg.player&&releaseTime<.59&&mode===0;
+  player.root.visible=viewing;
   const food=!!cfg.ball.sushi;
   let z=(food?mobile?28:34:45)+ballZ;
   z=Math.max(z,-H+29);
   const y=mix(food?mobile?5.4:5.08:mobile?7.7:6.14,mode===1?26:8.4,s);
   const a=actors[0].node.position.x;
-  if(mode===2){
+  if(viewing){
+   const track=smooth((releaseTime+1.34)/1.37),lateral=mobile?8:13;
+   const z0=mobile?42:39;
+   cam.position.set(cfg.start+lateral,12.4,z0-3.6*track);
+   cam.lookAt(cfg.start+(mobile?.05:1.15),(mobile?13.92:8.51)+track*.35,6-5.2*track);
+   cam.fov=mobile?71:49
+  }else if(mode===2){
    cam.position.set(22,8.2,-H+13);cam.lookAt(0,1.1,-H-3.5);cam.fov=Math.max(29,2*Math.atan(9.9/(29*aspect))*180/Math.PI)
   }else if(mode===1){
    cam.position.set(0,32,Math.max(-H+16,ballZ+18));cam.lookAt(0,.8,Math.max(-H-3,ballZ-21));cam.fov=Math.max(46,2*Math.atan(8.5/(36*aspect))*180/Math.PI)
@@ -6446,9 +6794,14 @@ const LaneView=(()=>{
    cam.fov=mix(f,end,s);
    const distToBall=Math.max(13,z-ballZ);
    const bx=(1-s)*a*(mobile?.97:.37);
-   cam.position.set(bx,y,z);
-   const angle=mix(Math.atan((y-(food?.82:1.05))/distToBall)-f*.162*Math.PI/180,Math.atan((y-1.05)/(z+H+3.25)),s);
-   cam.lookAt(bx*(1-85/(z+H)),y-85*Math.tan(angle),z-85)
+   // Raise the chase camera for the high release, then settle behind
+   // the ball on its first bounce. This affects the view only.
+   const lift=releaseTime>=0&&cfg.style==='over'?(1-s)*Math.max(0,actors[0].node.position.y-1.1):0;
+   const follow=lift*.41;
+   cam.fov+=Math.min(16,lift*1.35);
+   cam.position.set(bx,y+follow,z);
+   const angle=mix(Math.atan((y+follow-lift-(food?.82:1.05))/distToBall)-f*(lift>0?.045:.162)*Math.PI/180,Math.atan((y-1.05)/(z+H+3.25)),s);
+   cam.lookAt(bx*(1-85/(z+H)),y+follow-85*Math.tan(angle),z-85)
   }
   cam.updateProjectionMatrix();cam.updateMatrixWorld()
  }
@@ -6463,9 +6816,14 @@ const LaneView=(()=>{
   const v=V(0,0,-H).project(cam);
   return V(u,v.y,v.z).unproject(cam).x
  }
+ function showGuide(on){guide.visible=on;draw()}
+ function project(x,z){
+  const p=V(x,.06,z).project(cam);
+  return [(1+p.x)*canvas.clientWidth/2,(1-p.y)*canvas.clientHeight/2]
+ }
  function setMode(m){mode=m;for(const part of cutaway)part.visible=m!==2;draw()}
  resize();
- return {showHulls,reset,update,frame,draw,lighter,resize,setMode,aimAt}
+ return {showGuide,project,wind,showHulls,reset,update,frame,draw,lighter,resize,setMode,aimAt}
 })();
 
 </script>
@@ -6522,14 +6880,14 @@ const Match=(()=>{
  $('board').onclick=gameTable;
  function newGame(){
   sheet.close();round=0;over=false;previous=null;rack=Alley.rack();scorecard=Array.from({length:10},()=>[]);
-  for(let k of ['start','aim','spin'])$(k).value='0';ready()
+  depth=0;for(let k of ['start','aim','spin'])$(k).value='0';ready()
  }
  $('reset').onclick=()=>{
   if(over||!scorecard.flat().length)return newGame();
   open('最初から','<p>今のスコアを終了し、第1フレームからやり直します。球とピンの設定は引き継ぎます。</p><div class="pair"><button id="cancel">戻る</button><button id="again" class="major">やり直す</button></div>');
   $('cancel').onclick=()=>sheet.close();$('again').onclick=newGame
  };
- $('help').onclick=()=>open('投げ方','<h3>1　立ち位置と狙いを決める</h3><p>レーンを左右にドラッグするか、下のつまみを動かします。点線は投げ出す向きです。回転や卵の傾きで到達位置が変わります。</p><h3>2　ゲージ開始 → 止めて投球</h3><p>同じボタンを2回押します。緑の帯は秒速約8 m。右端ほど速くなります。キーボードでは左右で狙い、スペースで開始と投球、Escでゲージを取り消せます。</p><h3>3　球とピンを変える</h3><p>ゆで卵は向きを3段階から選べます。絹ごし・木綿・氷は強い衝撃で割れ、破片もほかのピンを押します。寿司は球にもピンにも設定できます。倒れた番号の素材は次の10本から反映します。</p><h3>寿司の向きと当たり判定</h3><p>「向き」で握りの長辺を横・斜め・縦に変えられます。巻物は立てたり寝かせたりできます。「判定表示」は衝突計算に使う部品に線を重ねます。「視点」をピン横にすると、並んだ寿司も確認できます。</p><p>一貫をひとつの剛体として扱い、シャリ、切り身、尾、具などを組み合わせます。細かい米粒や模様は描画だけです。寸法、密度、摩擦はゲーム用の近似値です。</p><h3>立体の動き</h3><p>1秒を240回に分けて重力、回転、床との摩擦、物体同士の衝突を計算します。卵は大きさの異なる13個の球面で形を近似しています。素材の重さ、反発、破断の強さはゲーム用の設定値です。</p><p>「視点」で3方向を切り替え、「リプレイ」で直前の投球を再生します。スコア表は上の10枠を押してください。</p>');
+ $('help').onclick=()=>open('投げ方','<h3>1　投球の準備</h3><p>立ち位置と回転を下のつまみで決めます。右の図はピンを真上から見た配置で、上が奥、下が手前です。狙う一点を押して金の円を置きます。矢印キーで微調整できます。</p><h3>2　投球開始 → 狙いを止める → パワー決定</h3><p>同じボタンを順に3回押します。緑の円が金の円に重なったら2回目。確定と同時にパワーゲージが動くので、好みの速さで3回目を押します。緑の帯は秒速約8 mです。スペースキーでも操作できます。投げる前は「やり直す」か Esc で設定に戻ります。</p><p>中心なら狙いのずれはゼロ。それ以外は止めた緑の円の中心に向けて投げます。回転や球の形、着地の衝撃で進路は変わります。</p><h3>3　視点と投げ方</h3><p>「ボール」は球を追う視点。「投球者」は助走と腕の振りを見てから球を追います。アンダーは床の近くで、オーバーは肩より高い位置で投げます。どちらの視点でも同じ軌道です。</p><h3>球とピンを変える</h3><p>ゆで卵は向きを3段階から選べます。絹ごし・木綿・氷は衝撃で割れ、破片もほかのピンを押します。倒れたピンの素材変更は次の10本から反映します。</p><h3>寿司の向きと当たり判定</h3><p>「向き」で握りの長辺を横・斜め・縦に変えられます。巻物は立てたり寝かせたりできます。「判定表示」は衝突計算に使う部品に線を重ねます。「視点」をピン横にすると、並んだ寿司も確認できます。</p><p>一貫をひとつの剛体として扱い、シャリ、切り身、尾、具などを組み合わせます。細かい米粒や模様は描画だけです。寸法、密度、摩擦はゲーム用の近似値です。</p><h3>立体の動き</h3><p>1秒を240回に分けて重力、回転、床との摩擦、物体同士の衝突を計算します。卵は大きさの異なる13個の球面で形を近似しています。素材の重さ、反発、破断の強さはゲーム用の設定値です。</p><p>「視点」で3方向を切り替え、「リプレイ」で直前の投球を再生します。スコア表は上の10枠を押してください。</p>');
  let sound=get('.sound',true),audio,buff;
  const soundLabel=()=>$('mute').textContent='音 '+(sound?'入':'切');
  function arm(){
@@ -6548,10 +6906,129 @@ const Match=(()=>{
   n.connect(filter).connect(g).connect(audio.destination);g.gain.setValueAtTime(Math.min(.56,.10+imp*.007),t);
   g.gain.exponentialRampToValueAtTime(.0001,t+(kind==='launch'?.52:.19));n.start(t);n.stop(t+.6)
  }
+ let player=get('.player',false)===true,style=get('.throw','under')==='over'?'over':'under';
+ let depth=0,locked=null,offset={x:0,depth:0},power=4.4;
+ const map=$('map'),route=$('route'),ctx=map.getContext('2d'),trail=route.getContext('2d');
+ const base=()=>({x:+$('aim').value,depth});
+ const physical=()=>locked||{target:base().x,depth};
+ function sizeMap(){
+  for(const c of [map,route]){
+   if(!c.clientWidth)continue;
+   const ratio=Math.min(2,devicePixelRatio||1);
+   c.width=Math.round(c.clientWidth*ratio);c.height=Math.round(c.clientHeight*ratio);
+   c.getContext('2d').setTransform(ratio,0,0,ratio,0,0)
+  }
+ }
+ function bounds(){
+  const w=map.clientWidth,h=map.clientHeight;
+  const timing=phase==='aiming'||phase==='power',pad=timing?3.72:.99;
+  const x=base().x;
+  const left=Math.min(-6.06,x-pad),right=Math.max(6.06,x+pad);
+  const near=Math.min(-2.03,depth-pad),far=Math.max(9.75,depth+pad);
+  const scale=Math.min(w/(right-left+.24),h/(far-near+.24));
+  return {w,h,scale,X:w*.5-(right+left)*.5*scale,Y:h*.5+(near+far)*.5*scale}
+ }
+ function drawMap(){
+  if($('targetBox').hidden)return;
+  const {w,h,scale:s,X,Y}=bounds(),c=ctx,r=Alley.markerRadius*s;
+  const x=base().x,active=phase==='aiming';
+  const tx=active?x+offset.x:physical().target,d=active?depth+offset.depth:physical().depth;
+  const ax=X+x*s,ay=Y-depth*s,bx=X+tx*s,by=Y-d*s;
+  const line=(x,y,u,v,col,l=1)=>{c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.strokeStyle=col;c.lineWidth=l;c.stroke()};
+  const circle=(x,y,r,fill,stroke,l)=>{
+   c.beginPath();c.arc(x,y,r,0,Math.PI*2);
+   if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.lineWidth=l;c.strokeStyle=stroke;c.stroke()}
+  };
+  c.fillStyle='#08172a';c.fillRect(0,0,w,h);
+  c.fillStyle='#12354b';c.fillRect(X-s*Alley.edge,0,2*s*Alley.edge,h);
+  for(let j=-5;j<=5;j++)line(X+j*s,0,X+j*s,h,j?'#ffffff0a':'#92c3d139');
+  for(let j=-4;j<=11;j++)line(0,Y-j*s,w,Y-j*s,'#ffffff0a');
+  for(const side of [-1,1])line(X+side*Alley.edge*s,0,X+side*Alley.edge*s,h,'#70afa9',1.3);
+  for(const p of Alley.rack())circle(X+p.x*s,Y+(p.z+Alley.head)*s,.53*s,null,'#9ac2cf50',1.3);
+  const sx=+$('start').value,dx=(tx-sx)/(Alley.head+d);
+  c.setLineDash([4,4]);line(bx-dx*(h-by),h,bx,by,'#64efd5',2);c.setLineDash([]);
+  for(const p of rack){
+   const px=X+p.x*s,py=Y+(p.z+Alley.head)*s;
+   const u=Math.max(5.7,s*.627);
+   circle(px,py,u,'#fff7de','#ecae69',1);
+   c.fillStyle='#11273d';c.textAlign='center';c.textBaseline='middle';c.font='900 '+Math.max(8.5,Math.min(16,u*1.23))+'px system-ui';c.fillText(p.id+1,px,py+.3)
+  }
+  if(active||locked){
+   circle(bx,by,r,'#27efd568','#54ffe3',2.3);
+   line(bx-.42*r,by,bx+.42*r,by,'#007575',2);line(bx,by-.42*r,bx,by+.42*r,'#007575',2);
+   circle(bx,by,2.3,'#ecffff')
+  }
+  circle(ax,ay,r,'#ffc03b19','#ffbf43',2.5);
+  for(const a of [0,Math.PI/2,Math.PI,Math.PI*1.5]){
+   const u=Math.cos(a)*r,v=Math.sin(a)*r;
+   line(ax+u*.71,ay+v*.71,ax+u*1.26,ay+v*1.26,'#ffca60',2)
+  }
+  if(!active&&!locked)circle(ax,ay,2.1,'#ffbd38');
+  if(active){
+   // Project the moving start-to-target line without redrawing the 3D scene.
+   trail.clearRect(0,0,route.clientWidth,route.clientHeight);
+   const len=Alley.head+d;
+   for(let k=2;k<len;k+=3.85){
+    const [px,py]=v.project(sx+(tx-sx)*k/len,-k);
+    if(py<0||py>route.clientHeight)continue;
+    trail.beginPath();trail.arc(px,py,Math.max(1.5,4.6-.017*k),0,Math.PI*2);
+    trail.fillStyle='#71ffe2';trail.fill()
+   }
+  }
+ }
+ function readMap(e){
+  if(phase!=='ready')return;
+  const b=map.getBoundingClientRect(),{X,Y,scale}=bounds();
+  $('aim').value=clamp((e.clientX-b.left-X)/scale,-6.7,6.7);
+  depth=Math.round(clamp((Y-e.clientY+b.top)/scale,-1.1,9)*20)/20;adjust()
+ }
+ map.onpointerdown=e=>{if(phase==='ready'){map.setPointerCapture(e.pointerId);readMap(e)}};
+ map.onpointermove=e=>{if(map.hasPointerCapture(e.pointerId))readMap(e)};
+ function showMode(){
+  $('app').toggleAttribute('data-player',player&&view===0);
+  for(const [id,on] of [['ballMode',!player],['playerMode',player],['under',style==='under'],['over',style==='over']])
+   $(id).setAttribute('aria-pressed',String(on))
+ }
+ function setPlayer(on){
+  if(phase!=='ready')return;
+  player=on;put('.player',player);v.update(config());setView(0)
+ }
+ $('ballMode').onclick=()=>setPlayer(false);$('playerMode').onclick=()=>setPlayer(true);
+ for(const key of ['under','over'])$(key).onclick=()=>{style=key;put('.throw',style);showMode();adjust()};
+ function aimStep(now){
+  offset=Alley.cursor(now-begin);
+  const close=Math.hypot(offset.x,offset.depth)<=Alley.markerRadius*.22;
+  $('aimNote').textContent=close?'中心！':'緑の円を金の円に重ねる';
+  drawMap()
+ }
+ function beginAim(){
+  if(view===2)setView(0);
+  phase='aiming';locked=null;controls();v.showGuide(false);
+  begin=performance.now();aimStep(begin);
+  tip.textContent='緑の円が中心に来たら止める'
+ }
+ function capture(){
+  // Lock the last displayed sample; a slow graphics frame cannot move the
+  // reticle after a click. Power starts at this instant, with no extra input.
+  locked=Alley.lock(base().x,depth,offset);
+  phase='power';controls();
+  const error=Math.round(Math.hypot(locked.target-base().x,locked.depth-depth)*10);
+  $('aimNote').textContent=locked.exact?'中心ぴったり！':'ずれ '+error+' cm';
+  v.update(config());v.draw();drawMap();
+  begin=performance.now();power=meter(begin)
+ }
+ function cancelAim(){
+  if(!['aiming','power'].includes(phase))return;
+  locked=null;phase='ready';controls();values();v.update(config());v.draw();drawMap();drawMap();showTip()
+ }
+ $('cancelShot').onclick=cancelAim;
+ function showTip(){
+  tip.textContent=over?'最終スコア　'+total()+' 点':'投球開始 → 狙いを止める → パワー決定'
+ }
  let heading=0;
  function config(){
   return {rack,heading:heading*Math.PI/4,ball:profile(gear.ball,true),boiled:gear.ball==='boiled',pins:gear.pins.map(id=>profile(id,false)),
-    tilt:eggAngles[gear.tilt],speed:8,spin:+$('spin').value/100,target:+$('aim').value,start:+$('start').value}
+    tilt:eggAngles[gear.tilt],speed:8,style,player,spin:+$('spin').value/100,...physical(),start:+$('start').value}
  }
  const side=x=>!x?'中央':(x>0?'右 ':'左 ')+Math.abs(x);
  function values(){
@@ -6562,12 +7039,12 @@ const Match=(()=>{
  function adjust(){if(phase==='ready'){values();v.update(config());v.draw()}}
  for(const k of ['start','aim','spin'])$(k).oninput=adjust;
  function point(e){
-  if(phase!=='ready'||view===2)return;
+  if(phase!=='ready'||view===2||player&&view===0)return;
   const x=v.aimAt(e.clientX);if(x!=null){$('aim').value=clamp(x,-8,8);adjust()}
  }
  $('lane').onpointerdown=e=>{if(phase==='ready'){$('lane').setPointerCapture(e.pointerId);point(e)}};
  $('lane').onpointermove=e=>{if($('lane').hasPointerCapture(e.pointerId))point(e)};
- function setView(i){view=i;$('app').toggleAttribute('data-side',view===2);$('view').textContent='視点　'+names[i];v.setMode(i)}
+ function setView(i){view=i;showMode();$('app').toggleAttribute('data-side',view===2);$('view').textContent='視点　'+names[i];v.setMode(i)}
  $('view').onclick=()=>setView((view+1)%3);
  function orientation(){
   const r=M[gear.ball].sushi;
@@ -6580,26 +7057,36 @@ const Match=(()=>{
   $('hulls').setAttribute('aria-pressed',String(on));v.showHulls(on)
  };
  function controls(){
-  const move=['live','watch','finish'].includes(phase);
+  const setup=phase==='ready',aiming=phase==='aiming',charging=phase==='power';
+  $('app').dataset.phase=phase;
+  $('stance').hidden=!setup;
+  $('cancelShot').hidden=!(aiming||charging);
+  $('targetBox').hidden=!(setup||aiming||charging);
+  $('aimTitle').textContent=setup?'狙い':aiming?'狙いを止める':'狙い確定';
+  if(setup)$('aimNote').textContent='上から見たピン';
+  $('aimHelp').textContent=setup?'図をタップして中心を指定':aiming?'中心で止めるとずれゼロ':'パワーゲージを止める';
+  $('route').hidden=!aiming;
+  $('view').disabled=aiming||charging||phase==='finish'||phase==='windup';
+  showMode();sizeMap();drawMap();
   for(const k of ['board','reset','help','start','aim','spin','ball','pins'])$(k).disabled=phase!=='ready'&&(k!=='board'&&k!=='reset'||phase!=='over');
   $('replay').disabled=!previous||!['ready','over'].includes(phase);
-  $('meter').hidden=phase!=='power';$('equip').hidden=move||over;
-  $('status').hidden=move;
+  $('meter').hidden=phase!=='power';$('equip').hidden=!setup;
+  $('status').hidden=!setup;
   const hasSushi=!!M[gear.ball].sushi||rack.some(p=>M[gear.pins[p.id]].sushi);
   $('app').toggleAttribute('data-food',hasSushi);
   $('foodTools').hidden=phase!=='ready'||!hasSushi;
   orientation();
-  action.disabled=phase==='finish';
-  action.textContent=({ready:'ゲージ開始',power:'止めて投球',live:'早送り',watch:'再生を終了',finish:'集計中',over:'もう一度'})[phase]
+  action.disabled=phase==='finish'||phase==='windup';
+  action.textContent=({ready:'投球開始',aiming:'狙いを止める',power:'パワー決定',windup:'投球中',live:'早送り',watch:'再生を終了',finish:'集計中',over:'もう一度'})[phase]
  }
  function ready(){
-  phase=over?'over':'ready';current=null;boost=1;
+  locked=null;phase=over?'over':'ready';current=null;boost=1;
   const multi=new Set(gear.pins).size!==1,ball=M[gear.ball],pin=M[gear.pins[0]];
   $('ball').querySelector('b').textContent=ball.name;$('pins').querySelector('b').textContent=multi?'ミックス':pin.name;
   $('ball').querySelector('small').textContent=gear.ball==='boiled'?tiltNames[gear.tilt]+'・黄身入り':ball.sushi?SushiBody.build(ball.sushi).label+'・'+ball.tag:ball.tag;
   $('pins').querySelector('small').textContent=multi?new Set(gear.pins).size+'種類':pin.id==='silk'?'衝撃で崩れる':pin.id==='cotton'?'強打で割れる':pin.tag;
   $('callout').hidden=true;
-  tip.textContent=over?'最終スコア　'+total()+' 点':'狙いを合わせて、ボタンを2回押す';
+  showTip();
   score();controls();values();v.reset(config());setView(0)
  }
  function change(obj){
@@ -6658,7 +7145,7 @@ const Match=(()=>{
   setTimeout(()=>{ready();if(over)gameTable()},1650)
  }
  function message(r){
-  if(!current||phase!=='live')return;
+  if(!current||!['live','windup'].includes(phase))return;
   if(r.error){ready();tip.textContent='投球をやり直してください。'+r.error;return}
   const {frames,events,...rest}=r;
   current.frames.push(...frames);current.events.push(...events);Object.assign(current,rest);
@@ -6689,22 +7176,24 @@ const Match=(()=>{
   const pos=1-Math.abs(1-((now-begin)/1210%2));
   $('meter').firstElementChild.style.left=pos*100+'%';
   const speed=+(4.4+pos*4.8).toFixed(1);
-  tip.textContent='球速　'+speed.toFixed(1)+' m/s　緑の帯で強い一投';
+  tip.textContent='パワー　'+speed.toFixed(1)+' m/s　緑の帯で強い一投';
   return speed
  }
- let last=0,ev=0,heavy=0;
+ let last=0,ev=0,heavy=0,windTime=0;
  function startLive(speed){
-  const cfg=config();cfg.speed=speed;phase='live';
+  const cfg=config();cfg.speed=speed;phase=player?'windup':'live';windTime=-1.42;
   current={cfg,frames:[],events:[],objects:[],first:0,complete:false};
   clock=0;ev=0;last=performance.now();boost=1;
-  worker.postMessage(cfg);hit('launch',8);controls();
+  worker.postMessage(cfg);controls();
+  if(player){v.wind(cfg,windTime);v.draw()}else hit('launch',8);
   tip.textContent=cfg.ball.name+'　'+speed.toFixed(1)+' m/s'
  }
  function activate(){
   if(sheet.open||$('sushiMenu'))return;
   arm();
-  if(phase==='ready'){if(view===2)setView(0);begin=performance.now();phase='power';controls();meter(begin)}
-  else if(phase==='power')startLive(meter(performance.now()));
+  if(phase==='ready')beginAim();
+  else if(phase==='aiming')capture();
+  else if(phase==='power')startLive(power);
   else if(phase==='live'){boost=boost===1?3:1;action.textContent=boost===1?'早送り':'通常速度'}
   else if(phase==='watch')ready();
   else if(phase==='over')newGame()
@@ -6719,7 +7208,16 @@ const Match=(()=>{
  function loop(now){
   const delta=Math.min(.225,Math.max(0,(now-last)/1000));last=now;
   if(!document.hidden){
-   if(phase==='power')meter(now);
+   if(phase==='aiming')aimStep(now);
+   if(phase==='power')power=meter(now);
+   if(phase==='windup'){
+    windTime=Math.min(0,windTime+Math.min(.081,delta));
+    v.wind(current.cfg,windTime);v.draw();
+    if(!windTime&&current.frames.length){
+     phase='live';controls();hit('launch',8)
+    }
+    requestAnimationFrame(loop);return
+   }
    if((phase==='live'||phase==='watch')&&current.frames.length){
     let r=current,hitTime=r.first;
     if(delta>.065&&++heavy===3)v.lighter();
@@ -6743,16 +7241,20 @@ const Match=(()=>{
   }
   requestAnimationFrame(loop)
  }
- window.addEventListener('resize',()=>{v.resize();v.draw()});
+ window.addEventListener('resize',()=>{v.resize();v.draw();sizeMap();drawMap()});
  window.addEventListener('keydown',e=>{
   if(e.repeat||sheet.open||$('sushiMenu')||e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.code==='Space'){e.preventDefault();activate()}
-  if(e.code==='Escape'&&phase==='power')ready();
-  if(phase==='ready'&&['ArrowLeft','ArrowRight'].includes(e.code)&&e.target.type!=='range'){
-   e.preventDefault();$('aim').value=+$('aim').value+(e.code==='ArrowLeft'?-1:1)*(e.shiftKey?.05:.25);adjust()
+  if(e.code==='Escape')cancelAim();
+  if(phase==='ready'&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code)&&e.target.type!=='range'){
+   e.preventDefault();
+   const step=e.shiftKey?.05:.25;
+   if(['ArrowUp','ArrowDown'].includes(e.code))depth=clamp(depth+(e.code==='ArrowUp'?step:-step),-1.1,9);
+   else $('aim').value=+$('aim').value+(e.code==='ArrowLeft'?-step:step);
+   adjust()
   }
  });
- document.addEventListener('visibilitychange',()=>{if(document.hidden&&phase==='power')ready();last=performance.now()});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelAim();last=performance.now()});
  soundLabel();score();startWorker();requestAnimationFrame(loop);
  return {get phase(){return phase},get last(){return previous},get frames(){return scorecard},get gear(){return gear},get rack(){return rack},config}
 })();

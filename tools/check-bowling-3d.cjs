@@ -99,5 +99,30 @@ engine.init().then(()=>{
  assert.notDeepEqual(up.frames[55].slice(0,3),side.frames[55].slice(0,3));
  const hitEgg=test('boiled vs sushi',{pins:set});assert(hitEgg.first>0);
  const hitPin=throwFood('サーモン',0,{pins:regular.pins});assert(hitPin.first>0);
+ // Aiming and delivery share the same physical target for both views.
+ const samples=[0,310,610,920,1220,1660,1920,2360].map(lane.cursor);
+ assert(samples.some(p=>p.x>0)&&samples.some(p=>p.x<0));
+ assert(samples.some(p=>p.depth>0)&&samples.some(p=>p.depth<0));
+ for(const ms of [920,2360,3800]){
+  const a=lane.lock(1.8,3.6,lane.cursor(ms));
+  assert(a.exact&&a.target===1.8&&a.depth===3.6)
+ }
+ const miss=lane.lock(1,2,samples[0]);
+ assert(!miss.exact&&miss.target===1+samples[0].x&&miss.depth===2+samples[0].depth);
+ const sideAim={...defaults,style:'under',start:-2,target:2.4,depth:7.5};
+ const plan=lane.aim(sideAim);
+ assert(Math.abs(plan.x+plan.slope*(lane.head+sideAim.depth)-sideAim.target)<1e-6);
+ const under=test('underhand',{style:'under',depth:0});
+ const high=test('overhand',{style:'over',depth:0});
+ assert(under.first>0&&high.first>0);
+ assert(under.frames[0][1]<4&&high.frames[0][1]>17);
+ assert(under.frames[24][1]<2&&high.frames[24][1]>10);
+ assert(high.frames[50][1]<5);
+ const player=test('same throw in player view',{style:'over',player:true,depth:0});
+ assert.deepEqual(player.frames,high.frames);
+ const perfect=test('centred regular',{...regular,style:'under',...lane.lock(0,0,lane.cursor(920))});
+ assert(perfect.first&&Math.abs(perfect.frames[100][0])<.05);
+ const rolled=test('overhand shrimp vs sushi',{boiled:false,style:'over',ball:byName('えび',true),pins:set,heading:Math.PI/4,depth:2.64});
+ assert(rolled.first>0&&rolled.frames[0][1]>17);
  console.log('OK')
 }).catch(e=>{console.error(e);process.exitCode=1})
