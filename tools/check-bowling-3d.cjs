@@ -31,6 +31,42 @@ function test(name,options){
  console.log(name,'contact',r.first.toFixed(3),'down',r.knocked,'broken',r.split);
  return r
 }
+// Exercise the exact hull-mounting path with every recipe, both as the
+// projectile and the target. Isolate each pair in a short zero-gravity shot.
+const food=run('SushiBody');
+const recipeIds=ballIds.filter(k=>profile(k,true).sushi);
+const byName=(name,ball)=>profile(recipeIds.find(k=>profile(k,ball).name===name),ball);
+function allSushi(){
+ const dims=[new Set(),new Set()];
+ let count=0;
+ assert.equal(recipeIds.length,447);
+ for(const id of recipeIds){
+  const world=new engine.World({x:0,y:0,z:0});world.timestep=1/240;
+  const pair=[];
+  for(const pin of [false,true]){
+   const m=profile(id,!pin),{model,y,q}=food.pose(m,pin);
+   const o={type:pin?'pin':'ball',b:world.createRigidBody(engine.RigidBodyDesc.dynamic().setTranslation(0,y,pin?0:3.6).setRotation(q))};
+   const {width,height,depth,solids}=model;
+   assert(width>0&&height>0&&depth>0);
+   if(pin)assert(width<2.63964&&depth<2*(lane.edge-4.572),m.name);
+   dims[+pin].add([width,height,depth].join(','));
+   food.mount(engine,o,m,model,(obj,hull,_,mu,e)=>world.createCollider(hull.setFriction(mu).setRestitution(e),obj.b));
+   assert(Math.abs(o.b.mass()-m.kg)<.001,m.name);
+   assert(o.b.numColliders()===solids.length&&solids.length>0,m.name);
+   count+=solids.length;
+   const inertia=o.b.principalInertia(),com=o.b.localCom();
+   for(const a of ['x','y','z'])assert(Number.isFinite(com[a])&&Number.isFinite(inertia[a])&&inertia[a]>0,m.name);
+   for(let i=0;i<solids.length;i++)assert.equal(o.b.collider(i).shapeType(),engine.ShapeType.ConvexPolyhedron,m.name);
+   pair.push(o.b)
+  }
+  pair[0].setLinvel({x:0,y:0,z:-38},true);
+  for(let j=0;j<24;j++)world.step();
+  assert(pair[1].linvel().z<-.01,profile(id,false).name);
+  world.free()
+ }
+ for(const s of dims)assert.equal(s.size,447);
+ console.log('sushi:',recipeIds.length,'pairs,',count,'convex colliders, mass/inertia/impact OK')
+}
 engine.init().then(()=>{
  const a=test('boiled',{}),b=test('vertical',{tilt:equipment.eggAngles[2]});
  assert(a.first>0&&a.split>0&&a.split<=a.knocked);
@@ -43,6 +79,25 @@ engine.init().then(()=>{
  const left=test('left spin',{...regular,spin:-.8}),right=test('right spin',{...regular,spin:.8});
  assert(left.frames[100][0]<0&&right.frames[100][0]>0);
  test('miso',{ball:profile('miso',true),boiled:false});
- test('sushi',{ball:profile('sushi0',true),boiled:false,pins:Array.from({length:10},(_,i)=>profile('sushi'+(43*i),false))});
+ allSushi();
+ const set=run('Sushi.favorites').slice(1,11).map(r=>profile('sushi'+r.i,false));
+ const throwFood=(name,heading=0,options={})=>test(name+' '+Math.round(heading*180/Math.PI),{boiled:false,ball:byName(name,true),heading,pins:set,...options});
+ const tuna=throwFood('まぐろ');
+ assert(tuna.first>0&&tuna.knocked>0&&tuna.split===0);
+ const shrimp=throwFood('えび'),lengthwise=throwFood('えび',Math.PI/2);
+ assert(shrimp.first>0&&lengthwise.first>0);
+ assert.notDeepEqual(shrimp.frames[100].slice(0,3),lengthwise.frames[100].slice(0,3));
+ const roe=throwFood('いくら軍艦');
+ assert(roe.first>0&&roe.leave.length>0);
+ const next=throwFood('玉子',0,{rack:roe.leave,target:roe.leave[0].x});
+ for(const [i,place] of roe.leave.entries()){
+  const f=next.frames[0],j=7*(i+1);
+  assert(Math.abs(f[j+1]-place.y)<.001&&Math.abs(f[j+4]-place.q.y)<.001)
+ }
+ const up=throwFood('鉄火巻'),side=throwFood('鉄火巻',Math.PI/2);
+ assert(up.first>0&&side.first>0);
+ assert.notDeepEqual(up.frames[55].slice(0,3),side.frames[55].slice(0,3));
+ const hitEgg=test('boiled vs sushi',{pins:set});assert(hitEgg.first>0);
+ const hitPin=throwFood('サーモン',0,{pins:regular.pins});assert(hitPin.first>0);
  console.log('OK')
 }).catch(e=>{console.error(e);process.exitCode=1})
