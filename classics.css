@@ -28,7 +28,6 @@
 .fc-home{width:42%;height:auto}
 .fc-face{color:#11233c}
 .ruby .fc-face{color:#cf162f}
-.fc-picture image{mix-blend-mode:multiply}
 .stack .scard:not(.top) :is(.fc-reverse,.fc-picture){display:none}
 @container (max-width:650px){
   .fc-index{transform:translate(6px,5px) scale(1.36)}

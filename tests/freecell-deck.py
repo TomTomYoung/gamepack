@@ -1,4 +1,4 @@
-"""Exercise the actual FreeCell table offline, including portrait loading and moves."""
+"""Exercise the actual FreeCell table offline, including graph edits and moves."""
 import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -33,7 +33,7 @@ with sync_playwright() as pw:
 
         press('[href="#freecell"]')
         page.locator('.freecell').wait_for()
-        page.evaluate("""async()=>{
+        page.evaluate(r"""async()=>{
             const cards=Array.from(document.querySelectorAll('.stack button'));
             const labels=new Set(), views=new Set();
             for(const el of cards){
@@ -43,36 +43,46 @@ with sync_playwright() as pw:
                 const bottom=el.nextElementSibling?.getBoundingClientRect().top??box.bottom;
                 if(index.bottom>bottom || index.right>box.right || index.left<box.left || index.top<box.top)
                     throw Error('Index hidden: '+label);
-                const picture=el.querySelector('.fc-picture');
-                if((getComputedStyle(picture).display!=='none')!==el.classList.contains('top'))
+                if(Boolean(el.querySelector('.fc-picture'))!==el.classList.contains('top'))
                     throw Error('Picture visibility: '+label);
-                if(+r>=2 && picture.children.length!==+r) throw Error('Pips: '+label);
-                if(['J','Q','K'].includes(r))views.add(picture.querySelector('svg').getAttribute('viewBox'));
+                const id=13*suits.indexOf(label[0])+ranks.indexOf(r),g=freecellDeck.graph(id);
+                const exported=freecellDeck.standalone(g);
+                if(/<image|base64|NaN|undefined/.test(exported))throw Error('Broken output: '+label);
+                if(+r>=2 && g.nodes.filter(n=>/^pip\d+$/.test(n.id)).length!==+r)throw Error('Pips: '+label);
+                if(['J','Q','K'].includes(r))views.add(cardGraph.render(g)('picture'));
             }
             if(cards.length!==52 || labels.size!==52 || views.size!==12)throw Error('Incomplete deck');
-            const img=new Image();
-            img.src=document.querySelector('.fc-picture image').href.baseVal;
-            await img.decode();
-            if(img.naturalWidth!==1448 || img.naturalHeight!==1086)throw Error('Wrong portrait sheet');
             if(document.documentElement.scrollWidth>innerWidth)throw Error('Horizontal overflow');
         }""")
         first = '.stack:first-child .top'
         assert page.locator(first).get_attribute('aria-label').endswith('♦J')
         press(first)
         press('[data-act=r0].target')
-        assert page.locator('[data-act=r0] .fc-picture image').is_visible()
+        assert page.locator('[data-act=r0] .fc-picture').is_visible()
         assert page.locator('[data-act=r0]').get_attribute('aria-label').endswith('♦J')
         print(width, page.evaluate("moves"), flush=True)
         page.reload()
-        assert page.locator('[data-act=r0] .fc-picture image').is_visible()
+        assert page.locator('[data-act=r0] .fc-picture').is_visible()
         press('[data-act=undo]')
-        assert page.locator(first+' image').is_visible()
+        assert page.locator(first+' .fc-picture').is_visible()
         if not touch:
             page.locator(first).drag_to(page.locator('[data-act=r2]'))
-            assert page.locator('[data-act=r2] image').is_visible()
+            assert page.locator('[data-act=r2] .fc-picture').is_visible()
             page.keyboard.press('Control+z')
         press('.stack:last-child .top')
         press('[data-act=f1].target')
+        assert page.locator('[data-act=f1]').get_attribute('aria-label').endswith('♥A')
+        press('[data-act=deck]')
+        assert page.locator('.deck-grid .fc-face').count()==52
+        press('[data-card="38"]')
+        assert page.locator('#fc-from').input_value()=='gold'
+        page.locator('#fc-from').select_option('cloth')
+        page.locator('[data-src=cloth] input').fill('#542287')
+        press('[data-fc=apply]')
+        press('[data-fc=close]')
+        page.reload()
+        assert page.evaluate("freecellDeck.current(38).nodes.find(n=>n.id==='regalia0').inputs.fill")=='cloth'
+        assert '#542287' in page.locator('.stack:nth-child(7) .top').inner_html()
         assert page.locator('[data-act=f1]').get_attribute('aria-label').endswith('♥A')
         assert not errors, errors
         page.close()

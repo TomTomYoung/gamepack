@@ -5,10 +5,10 @@
 const freecellDeck=(()=>{
   // Each suit is centered at (0,0) in a 20 × 20 box. Order follows cards.js.
   const shapes=[
-    'M0-10C-3-6-9.5-3-9.5 2A5 5 0 0 0-1 5Q-1.3 8-4 10H4Q1.3 8 1 5A5 5 0 0 0 9.5 2C9.5-3 3-6 0-10Z',
-    'M0 9.5C-2.4 6-10 1-10-4A5.3 5.3 0 0 1 0-6.5A5.3 5.3 0 0 1 10-4C10 1 2.4 6 0 9.5Z',
-    'M0-10 8.3 0 0 10-8.3 0Z',
-    'M-2.8-1A5 5 0 1 1 2.8-1A4.9 4.9 0 1 1 1 5Q1.5 8 4 10H-4Q-1.5 8-1 5A4.9 4.9 0 1 1-2.8-1Z'
+    'M0-10C-3-6-9.5-3-9.5 2C-9.5 6.6-4 8.7-1 5Q-1.3 8-4 10H4Q1.3 8 1 5C4 8.7 9.5 6.6 9.5 2C9.5-3 3-6 0-10Z',
+    'M0 9.5C-2.4 6-10 1-10-4C-10-10-2.8-11.7 0-6.5C2.8-11.7 10-10 10-4C10 1 2.4 6 0 9.5Z',
+    'M0-10L8.3 0L0 10L-8.3 0Z',
+    'M-2.8-1C-7.2-4-5.1-10 0-10C5.1-10 7.2-4 2.8-1C11-5 12.8 7 5.6 7.2Q2.5 7.4 1 5Q1.5 8 4 10H-4Q-1.5 8-1 5Q-2.5 7.4-5.6 7.2C-12.8 7-11-5-2.8-1Z'
   ];
   // Bold condensed lettering, 22 units tall. The ten has a wider advance.
   const letters={
@@ -25,48 +25,157 @@ const freecellDeck=(()=>{
     Q:'M14.5 20.6Q12.5 22 9 22Q0 22 0 11T9 0 18.2 11Q18.2 15.4 16.8 17.8L19.4 20.3 17.1 23ZM11 17.5 8.2 15 10.5 12.4 13.2 14.7Q13.7 13.4 13.7 11Q13.7 3.9 9 3.9T4.6 11 9 18Q10 18 11 17.5Z',
     K:'M0 0H4.7V9.4L12.2 0H17.9L10 9.4 18.5 22H12.8L6.9 13 4.7 15.6V22H0Z'
   };
-  function mark(s,x,y,size,flip=false){
-    return `<path transform="translate(${x} ${y}) scale(${(flip?-size:size)/20})" d="${shapes[s]}"/>`;
+  function graph(c){
+    const s=suit(c),n=rank(c)+1,r=ranks[n-1],red=s===1||s===2;
+    const b=cardGraph.builder(),{group,pen,pose,color,slider,stack}=b;
+    group('cardColors','紙とインク',()=>{
+      color('paperColor','台紙','#ffffff');
+      color('suitColor',red?'赤のインク':'黒のインク',red?'#cf162f':'#11233c');
+    });
+    pen('paper','角丸の台紙','M9.5 .55H90.5Q99.45 .55 99.45 9.5V127.5Q99.45 136.45 90.5 136.45H9.5Q.55 136.45 .55 127.5V9.5Q.55 .55 9.5 .55Z','paperColor',1.1,'#172e3d');
+    pen('symbol','共通のマーク',shapes[s],'suitColor');
+    group('corner','左上の数字とマーク',()=>{
+      const paths=cardGraph.curves(letters[r==='9'?6:r]);
+      const holes={'4':1,'6':1,'8':2,'9':1,'10':1,A:1,Q:1}[r]||0;
+      const glyph=pen('glyph','数字・英字の輪郭',paths.slice(0,paths.length-holes),'suitColor');
+      const face=holes?stack('letter','文字の抜き',[glyph,pen('counter','文字の内側',paths.slice(-holes),'paperColor')]):glyph;
+      const text=r==='9'?pose('nine','6を回転',face,{angle:180,dx:16.7,dy:22}):face;
+      const x=r==='10'?41:r==='J'?29:33;
+      const small=pose('small','左上のマーク','symbol',{dx:x,dy:11,sx:1.05,sy:1.05});
+      stack('index','数字とマーク',[text,small]);
+    });
+    pose('upper','左上へ配置','index',{dx:6,dy:5});
+    pose('reverse','右下へ反転','index',{dx:94,dy:132,sx:.88,sy:.88,angle:180});
+
+    if(n>10)freecellCourt(b,s,n);
+    else group('field',n===1?'エースの装飾':n+'個のマーク',()=>{
+      const layers=[];
+      if(n===1){
+        const star='M0-5L1.5-1.5L5 0L1.5 1.5L0 5L-1.5 1.5L-5 0L-1.5-1.5Z';
+        color('foil','金箔','#cf8a1e');
+        pen('spark','飾りの星',star,'foil');
+        layers.push(pose('star1','左の星','spark',{dx:17,dy:39}),
+          pose('star2','右の星','spark',{dx:83,dy:98}));
+        slider('aceScale','中央のマークの倍率',2.8,2.15,3.06);
+        pen('rim','金の輪郭',shapes[s],'paperColor',.52,'foil');
+        layers.push(pose('outline','金縁','rim',{dx:50,dy:68.5,sx:3.25,sy:3.25}),
+          pose('ace','中央のマーク','symbol',{dx:50,dy:68.5},{sx:'aceScale',sy:'aceScale'}));
+      }else{
+        const size=n<=3?23:n<=5?22:n<=8?20:17;
+        slider('pipScale','マークの倍率',size/20,.63,size/20+.04);
+        const pip=(x,y)=>layers.push(pose('pip'+layers.length,'マーク '+(layers.length+1),'symbol',
+          {dx:x,dy:y,angle:y>68.5?180:0},{sx:'pipScale',sy:'pipScale'}));
+        const row=y=>{pip(28,y);pip(72,y)};
+        if(n<=3){pip(50,42);pip(50,95);if(n===3)pip(50,68.5)}
+        else if(n<=5){row(42);row(95);if(n===5)pip(50,68.5)}
+        else if(n<=8){row(41);row(68.5);row(96);if(n>=7)pip(50,54.75);if(n===8)pip(50,82.25)}
+        else{[40,59,78,97].forEach(row);if(n===9)pip(50,68.5);else{pip(50,49.5);pip(50,87.5)}}
+      }
+      stack('picture','中央の絵柄',layers);
+    });
+    const card=group('all','台紙と絵柄を合成',()=>stack('card','札の合成',['paper','upper','picture','reverse']));
+    return {...b.finish(card),cardId:c};
   }
-  function index(s,r){
-    const advance=r==='10'?41:r==='J'?29:33;
-    const turn=r==='9'?' transform="translate(16.7 22) rotate(180)"':'';
-    return `<path fill-rule="evenodd"${turn} d="${letters[r==='9'?6:r]}"/>`+mark(s,advance,11,21);
+
+  // The table provides its own interactive background. Keep the corner
+  // separate so it can grow in narrow columns without changing the art.
+  function preview(g,covered=false){
+    const draw=cardGraph.render(g);
+    const art=covered?'':'<g class="fc-picture">'+draw('picture')+'</g><g class="fc-reverse">'+draw('reverse')+'</g>';
+    return svg('<g class="fc-index" transform="translate(6 5)">'+draw('index')+'</g>'+art,'0 0 100 137','fc-face');
   }
-  // Coordinates are in a 100 × 137 card. Lower pips face the opposite end.
-  function pips(s,n){
-    const size=n<=3?23:n<=5?22:n<=8?20:17;
-    const pip=(x,y)=>mark(s,x,y,size,y>68.5);
-    const row=y=>pip(28,y)+pip(72,y);
-    if(n<=3)return pip(50,42)+pip(50,95)+(n===3?pip(50,68.5):'');
-    if(n<=5)return row(42)+row(95)+(n===5?pip(50,68.5):'');
-    if(n<=8)return row(41)+row(68.5)+row(96)+(n>=7?pip(50,54.75):'')+(n===8?pip(50,82.25):'');
-    return row(40)+row(59)+row(78)+row(97)+(n===9?pip(50,68.5):pip(50,49.5)+pip(50,87.5));
+  function standalone(g){
+    const json=JSON.stringify(g).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="548" viewBox="0 0 100 137"><g data-vector-nodes="'+json+'">'+cardGraph.render(g)('output')+'</g></svg>';
   }
-  function ace(s){
-    const star='M0-5 1.5-1.5 5 0 1.5 1.5 0 5-1.5 1.5-5 0-1.5-1.5Z';
-    return `<g fill="#d49322"><path transform="translate(17 39)" d="${star}"/><path transform="translate(83 98)" d="${star}"/></g>
-      <g stroke="#c78720" stroke-width=".5" stroke-linejoin="round" fill="none">${mark(s,50,68.5,65)}</g>${mark(s,50,68.5,56)}`;
+  const cache=new Map(),key=c=>'fc.vector.'+c;
+  function controls(g){
+    return g.nodes.filter(n=>n.type==='sliderValue'||n.type==='solidColor'&&!['paperColor','suitColor','ink'].includes(n.id));
   }
-  // The atlas contains four suits across and J, Q, K down. The three
-  // rows have different baselines. Crop in SVG to keep adjacent art out.
-  function portrait(s,n){
-    const [y,size]=[[0,350],[350,350],[705,366]][n-11];
-    const x=180+360*s-size/2;
-    return `<svg x="10" y="28.5" width="80" height="80" viewBox="${x} ${y} ${size} ${size}" overflow="hidden">
-      <image href="assets/freecell/court.webp" width="1448" height="1086"/></svg>`;
+  // The quick editor only offers compatible colour sockets in the court.
+  // Rank and suit ink are fixed so the card stays identifiable in the game.
+  function sockets(g){
+    const colors=controls(g).filter(n=>n.type==='solidColor');
+    const ports=[];
+    for(const group of g.groups.filter(x=>x.id.startsWith('grp_'))){
+      for(const node of g.nodes.filter(n=>n.type==='penPaths'&&group.members.includes(n.id))){
+        for(const field of ['fill','ink']){
+          if(!colors.some(n=>n.id===node.inputs[field]))continue;
+          ports.push({key:node.id+'_'+field,group:group.id,node,field,
+            label:group.title+' / '+node.title+(field==='ink'?'・線':'')});
+        }
+      }
+    }
+    return {colors,ports};
   }
-  const cache=[];
-  function face(c){
-    if(cache[c])return cache[c];
-    const s=suit(c),n=rank(c)+1,corner=index(s,ranks[n-1]);
-    const art=n===1?ace(s):n<=10?pips(s,n):portrait(s,n);
-    return cache[c]=svg(`<g fill="currentColor">
-      <g class="fc-index" transform="translate(6 5)">${corner}</g>
-      <g class="fc-picture">${art}</g>
-      <g class="fc-reverse" transform="translate(94 132) rotate(180) scale(.88)">${corner}</g>
-    </g>`,'0 0 100 137','fc-face');
+  // Bring edited art back from Vector. Rebuild trusted node definitions,
+  // labels and geometry links locally. Never insert markup from an import.
+  function restore(c,data){
+    const g=graph(c);
+    function check(ok,msg='元のノード構成と入力範囲を保ってください。'){
+      if(!ok)throw Error(msg);
+    }
+    check(data?.version===1&&data.cardId===c,'この札から書き出したノードJSONを選んでください。');
+    check(Array.isArray(data.nodes)&&data.nodes.length===g.nodes.length);
+    const byId=new Map(data.nodes.map(n=>[n.id,n]));
+    const {colors,ports}=sockets(g);
+    const fields=new Set(ports.map(p=>p.key)),swatches=new Set(colors.map(n=>n.id));
+    const fixed=new Set(['paperColor','suitColor','paper','upper','reverse','glyph','counter','nine','small']);
+    let total=0;
+    for(const n of g.nodes){
+      const v=byId.get(n.id);
+      check(v&&v.type===n.type&&v.inputs&&v.values&&Object.keys(v.inputs).length===Object.keys(n.inputs).length);
+      for(const [k,src] of Object.entries(n.inputs)){
+        if(fields.has(n.id+'_'+k)&&swatches.has(v.inputs[k]))n.inputs[k]=v.inputs[k];
+        else check(v.inputs[k]===src);
+      }
+      for(const [k,old] of Object.entries(n.values)){
+        const value=v.values[k];
+        if(value===old)continue;
+        check(!fixed.has(n.id));
+        if(typeof old==='number'){
+          check(Number.isFinite(value)&&Math.abs(value)<=1000);
+          if(k==='low'||k==='high')check(false);
+          if(k==='value')check(value>=n.values.low&&value<=n.values.high&&(n.id!=='turn'||Math.abs(value)===1));
+          if(k==='steps')check(Number.isInteger(value)&&value>=4&&value<=80);
+          if(k==='width'||k==='opacity')check(value>=0&&value<=100);
+          if(k==='sx'||k==='sy')check(Math.abs(value)<=10);
+          if(k==='shear')check(Math.abs(value)<=85);
+        }else check(old.startsWith('#')&&typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value));
+        n.values[k]=value;
+      }
+      if(n.type==='penPaths'){
+        if(fixed.has(n.id))check(JSON.stringify(v.strokes)===JSON.stringify(n.strokes));
+        check(Array.isArray(v.strokes)&&v.strokes.length>0&&v.strokes.length<=128);
+        for(const a of v.strokes){
+          check(Array.isArray(a)&&a.length>=8&&(a.length-2)%6===0&&a.every(x=>Number.isFinite(x)&&Math.abs(x)<=1000));
+          total+=a.length;
+        }
+        check(total<=20000);
+        n.strokes=structuredClone(v.strokes);
+      }
+    }
+    return g;
   }
-  const homes=shapes.map((d)=>svg(`<path fill="currentColor" d="${d}"/>`,'-11 -11 22 22','fc-home'));
-  return {face,homes};
+  const staged=new Map();
+  function current(c){
+    const data=staged.get(c)||read(key(c),null);
+    if(!data)return graph(c);
+    try{return restore(c,data)}catch{return graph(c)}
+  }
+  function set(c,g){
+    staged.set(c,structuredClone(g));
+    save(key(c),g);
+    cache.set(c,[preview(g),preview(g,true)]);
+    return JSON.stringify(read(key(c),null))===JSON.stringify(g);
+  }
+  function face(c,covered=false){
+    if(!cache.has(c)){
+      const g=current(c);
+      cache.set(c,[preview(g),preview(g,true)]);
+    }
+    return cache.get(c)[Number(covered)];
+  }
+  const homes=shapes.map(d=>svg('<path fill="currentColor" d="'+d+'"/>','-11 -11 22 22','fc-home'));
+  return {face,homes,graph,preview,standalone,controls,sockets,current,set,restore};
 })();
