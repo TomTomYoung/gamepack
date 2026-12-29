@@ -24,7 +24,8 @@ const catalog=[
   ['shogi','豆腐将棋',4,'具材で指す将棋と大局将棋','#72bab2'],
   ['pageone','ページワン',1,'あと1枚で忘れずに宣言','#ef7589'],
   ['chinchiro','豆腐チンチロリン',4,'丼の中でサイコロ勝負','#7696ed'],
-  ['lab','豆腐の物理実験室',4,'切ってつまんで素材を比較','#f6a395']
+  ['lab','豆腐の物理実験室',4,'切ってつまんで素材を比較','#f6a395'],
+  ['bowling-3d','豆腐ボウリング 3D',4,'ゆで卵を転がして、豆腐を崩そう','#ffbc4a']
 ].map(([id,title,cat,desc,color],i)=>({id,title,cat,desc,color,no:String(i+1).padStart(2,'0'),src:cat===4?id:null}));
 let favorites=new Set(read('favorites',[])),filter=0,menuY=0;
 const covers=new Map();
