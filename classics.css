@@ -251,3 +251,85 @@ dialog .copy:has(.df-entry){max-height:calc(80dvh - 165px);overflow-y:auto;overs
   .daifugo .actions{margin-top:6px}
   #field.daifugo{padding-bottom:8px}
 }
+
+/* Rule editor for the three card tables */
+.cr-bar{display:flex;align-items:center;justify-content:center;gap:13px;padding:10px 5px 0;font-size:13px}
+.cr-bar .btn{background:#ffdc71;min-height:34px;padding:4px 14px;font-size:14px}
+dialog:has(#cr-editor){width:min(94%,720px);padding:17px 20px;max-height:96dvh}
+dialog:has(#cr-editor) .copy{margin:10px 0}
+.cr-presets,.cr-tabs{display:flex;flex-wrap:wrap;gap:5px}
+.cr-presets button,.cr-tabs button{padding:7px 12px;font-size:14px;border:1.5px solid var(--ink);border-radius:20px;min-height:36px}
+.cr-presets button[aria-pressed=true]{background:var(--yellow);box-shadow:0 2px var(--ink)}
+.cr-tabs{margin:12px 0 5px;border-bottom:2px solid var(--ink);gap:2px}
+.cr-tabs:empty{border:0}
+.cr-tabs button{border:0;border-radius:7px 7px 0 0;flex:1;min-width:max-content}
+.cr-tabs [aria-pressed=true]{background:var(--ink);color:white}
+.cr-list{max-height:min(49dvh,480px);overflow-y:auto;overscroll-behavior:contain;padding:1px 6px 2px 2px}
+.cr-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 3px;cursor:pointer}
+.cr-row+.cr-row,.cr-rule+.cr-rule{border-top:1px solid #182e3d26}
+.cr-row small,.cr-rule small{display:block;font-size:13px;font-weight:500;color:#455769;margin-top:2px;line-height:1.5}
+.cr-row input{appearance:none;border-radius:20px;background:#94a1a9;padding:3px;cursor:pointer;min-width:48px;height:27px;margin:0 3px}
+.cr-row input:checked{background:#0f795d}
+.cr-row input:before{content:'';display:block;border-radius:50%;background:white;width:21px;height:21px;box-shadow:0 1px 3px #0004}
+.cr-row input:checked:before{transform:translateX(21px)}
+.cr-row:has(:disabled){opacity:.52;cursor:default}
+.cr-row select{background:white;color:var(--ink);border:1.5px solid;border-radius:8px;font:inherit;font-size:14px;padding:7px;max-width:46%;cursor:pointer}
+.cr-tip{text-align:center;border-radius:8px;background:#f1e6c8;padding:7px;margin-top:7px;font-size:13px}
+.cr-rule{padding:7px 0}
+dialog .copy details summary{cursor:pointer;padding:9px 0;font-weight:900}
+#field .df-active{color:#ffe69a;font-size:14px}
+.df-declare{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}
+.df-declare .btn{padding:4px 11px;min-height:36px}
+.df-foul{color:#ffd996}
+.df-score small{display:block;padding-top:4px}
+.df-bomb{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;max-width:480px;margin:10px auto}
+.df-bomb button{min-width:11%;padding:6px}
+#field.oldmaid .drawrow .hand{max-width:850px;margin:auto}
+@media(max-width:580px){
+  .cr-bar{font-size:12px;gap:8px}
+  .cr-bar .btn{font-size:13px;min-height:32px;padding:4px 9px}
+  dialog:has(#cr-editor){padding:12px 9px}
+  dialog:has(#cr-editor) h2{font-size:18px}
+  .cr-tabs,.cr-presets{gap:3px}
+  .cr-tabs button,.cr-presets button{font-size:12px;padding:7px 6px;min-height:34px}
+  .cr-tabs button{min-width:0;flex:auto}
+  .cr-row{padding:8px 1px;gap:6px;font-size:14px}
+  .cr-row small,.cr-rule small{font-size:12px}
+  .cr-row select{font-size:12px;padding:8px 2px}
+  .cr-tip{font-size:12px}
+  .cr-list{max-height:min(49dvh,calc(94dvh - 294px))}
+}
+@media(max-height:530px){.cr-list{max-height:none}}
+.cr-row small.cr-why:empty{display:none}
+.cr-row small.cr-why{color:#972d1d;font-weight:bold}
+.cr-row:has(:disabled){opacity:.8}
+.cr-row:has(:disabled) :disabled{opacity:.58;cursor:default}
+.df-declare .btn.picked{background:var(--yellow);color:var(--ink)}
+@media(max-width:500px){
+  .df-swap .mini{--card:min(11vw,46px)}
+  .cr-row select{padding-right:0}
+  .cr-list{scrollbar-width:thin}
+}
+@media(max-width:580px) and (max-height:650px){
+  .cr-bar{padding-top:5px}
+  .df-board{min-height:110px}
+  .df-open small{display:none}
+  .df-open svg{width:28px}
+  .df-hand{gap:10px 1.45vw}
+  .daifugo .message{font-size:12px}
+  .df-last{font-size:11px}
+  .df-pile{--card:35px}
+}
+.cr-save{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:8px 0 0}
+.cr-save .actions{margin:0 0 4px;flex-wrap:nowrap}
+.cr-save .cr-tip{background:none;text-align:left;margin:0;padding:0}
+.cr-save .cr-tip span{display:block;font-weight:500}
+.cr-tabs{margin-top:8px}
+dialog:has(#cr-editor) .copy{margin:6px 0 0}
+.cr-row input:focus-visible,.cr-row select:focus-visible{outline:3px solid #087899;outline-offset:2px}
+@media(max-width:580px){
+  .cr-save{justify-content:center;padding-top:7px}
+  .cr-save .cr-tip{text-align:center;width:100%}
+  .cr-save .cr-tip span{font-size:11px}
+  .cr-list{max-height:min(53dvh,calc(94dvh - 278px))}
+}

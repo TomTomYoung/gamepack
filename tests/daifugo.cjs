@@ -10,7 +10,7 @@ const ctx=vm.createContext({
   setTimeout:f=>callback=f,clearTimeout:()=>callback=null
 });
 const run=s=>vm.runInContext(s,ctx);
-for(const path of ['kit.js','games/cards.js','games/daifugo.js']){
+for(const path of ['kit.js','games/card-rules.js','games/cards.js','games/daifugo.js']){
   run(fs.readFileSync(join(__dirname,'..',path),'utf8'));
 }
 run(`
