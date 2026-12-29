@@ -291,6 +291,7 @@ function solitaire(kind){
   }
   function face(c){
     if(c===-1)return '<span class="weave"></span>';
+    if(free)return freecellDeck.face(c);
     const symbol=suits[suit(c)],r=ranks[rank(c)];
     return `<span class="corner">${r}<i>${symbol}</i></span><strong>${symbol}</strong><span class="mirror">${r}</span>`;
   }
@@ -302,7 +303,10 @@ function solitaire(kind){
     const cls=[hidden?'down':redSuit(c)?'ruby':'',empty?'vacant':'',highlight?'source':'',
       targets.includes(k)&&top?'target':'',tip===k&&top?'tip':'',top?'top':''].join(' ');
     const label=title(k)+' '+(empty?'空き':hidden?'裏向き':nameCard(c));
-    const content=empty?(goal?suits[+k[1]]:k[0]==='r'?'＋':kind==='klondike'&&k[0]==='t'?'K':''):face(hidden?-1:c);
+    let content;
+    if(!empty)content=face(hidden?-1:c);
+    else if(goal)content=free?freecellDeck.homes[+k[1]]:suits[+k[1]];
+    else content=k[0]==='r'?'＋':kind==='klondike'&&k[0]==='t'?'K':'';
     return `<button class="scard ${cls}" data-place="${k}" data-act="${src}" aria-label="${label}" ${hidden?'disabled':''}>${content}</button>`;
   }
   function draw(){

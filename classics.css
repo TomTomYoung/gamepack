@@ -24,6 +24,21 @@
 .soltop{position:relative;min-height:var(--h)}
 .between{flex:1;min-width:0}
 .freecell .between{display:none}
+.fc-face,.fc-home{display:block;pointer-events:none;width:100%;height:100%}
+.fc-home{width:42%;height:auto}
+.fc-face{color:#11233c}
+.ruby .fc-face{color:#cf162f}
+.fc-picture image{mix-blend-mode:multiply}
+.stack .scard:not(.top) :is(.fc-reverse,.fc-picture){display:none}
+@container (max-width:650px){
+  .fc-index{transform:translate(6px,5px) scale(1.36)}
+  .fc-picture{transform:translate(5px,11px) scale(.9)}
+  .stack .scard:not(.top) .fc-index{transform:translate(6px,6px) scale(1.38)}
+}
+@container (max-width:450px){
+  .freecell .stack{--strip:clamp(27px,4.1dvh,36px)}
+  .stack .scard:not(.top) .fc-index{transform:translate(6px,9px) scale(1.66)}
+}
 .solcols{align-items:flex-start;margin:clamp(16px,3.3vh,32px) 0 0}
 .stack{width:var(--w);min-height:var(--h);display:flex;flex-direction:column;align-self:stretch;flex-shrink:0}
 .scard{
