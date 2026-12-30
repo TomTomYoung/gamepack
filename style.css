@@ -83,16 +83,34 @@ dialog::backdrop{background:#08191dc2}
 .pc,.empty,.hole{display:inline-grid;place-items:center;position:relative;width:var(--card);aspect-ratio:5/7;font-size:calc(var(--card)*.35);font-family:Arial,sans-serif;font-weight:900;line-height:1;border-radius:.3em}
 .pc{background:#fffdf5;color:#11283c;border:1px solid #122737;box-shadow:0 .13em 0 #09252ba8;transition:transform .14s}
 .pc.red{color:#d7353b}
-.pc b,.pc i{position:absolute;top:5%;left:7%;font-style:normal}
-.pc i{top:auto;left:auto;bottom:5%;right:7%;transform:rotate(180deg);font-size:.77em}
-.pc em{font:normal 1.58em/1 "DejaVu Sans",sans-serif}
+/* Keep the card as the click target. Only the artwork scales inside it. */
+.pc{container:playing-card / inline-size;min-width:0;flex-shrink:0}
+.pc>.fc-face{position:absolute;inset:0}
+.pc>.fc-illustrated{mix-blend-mode:multiply}
+.pc .fc-index{transform:translate(6px,5px) scale(1.31)}
+.pc .fc-picture{transform:translate(5px,11px) scale(.9)}
+@container playing-card (max-width:54px){
+  .pc .fc-index{transform:translate(6px,5px) scale(1.56)}
+  .pc .fc-picture{transform:translate(7.5px,17px) scale(.85)}
+}
+@container playing-card (max-width:39px){
+  .pc .fc-joker .fc-index{transform:translate(6px,5px) scale(1.62)}
+  .pc .fc-index{transform:translate(6px,5px) scale(1.74)}
+  .pc .fc-picture{transform:translate(0,19px)}
+  .pc .fc-reverse{display:none}
+}
+@container playing-card (max-width:30px){
+  .pc .fc-index{transform:translate(5px,5px) scale(1.95)}
+  .pc .fc-picture{transform:translate(0,24px)}
+}
 .pc.dim,.hana.dim{opacity:.54}
 .pc.new,.pc.chosen,.hana.lit{box-shadow:0 0 0 3px var(--yellow),0 4px #19343a}
 button.pc.chosen{transform:translateY(-9px)}
 .pc.backcard{background:repeating-linear-gradient(45deg,transparent 0 4px,#fffffe45 4px 6px),repeating-linear-gradient(-45deg,#2459a5 0 4px,#598de0 4px 6px);border:.18em solid #fff9ea;box-shadow:0 .14em var(--ink),inset 0 0 0 2px #10253c}
 .mini{--card:clamp(31px,5vw,52px)}
+.oldmaid .mini{--card:clamp(44px,13vw,65px)}
 .sevensBoard{display:grid;grid-template-columns:repeat(13,1fr);gap:clamp(2px,.4vw,6px);width:min(100%,874px);margin:15px auto}
-.sevensBoard>*{width:100%;font-size:clamp(11px,2.15vw,21px)}
+.sevensBoard>*{width:100%;min-width:0;font-size:clamp(11px,2.15vw,21px)}
 .empty,.hole{background:#093c3538;border:1px dashed #c7ecce50;color:#cef4c959}
 .empty.goal{color:var(--yellow);border-color:var(--yellow)}
 .memoryGrid{display:grid;grid-template-columns:repeat(5,auto);width:max-content;gap:clamp(7px,1.3vw,14px);margin:18px auto;--card:min(14.7vw,10.4vh,87px)}
@@ -112,6 +130,9 @@ button.pc.chosen{transform:translateY(-9px)}
 .stock{display:grid;gap:10px;justify-items:center}
 .sets{flex:1 1 160px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 .meld{padding:5px 9px;background:var(--yellow);color:var(--ink);border-radius:6px}
+.meld{min-width:0;max-width:100%;font-size:13px}
+.meld-cards{--card:clamp(32px,4vw,44px);display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin:3px 0}
+.meld-cards .pc{box-shadow:none}
 .meld:disabled{background:#ffffff23;color:var(--cream)}
 .wood{display:grid;grid-template-columns:repeat(9,1fr);width:min(93vw,61vh,585px);margin:0 auto;border:5px ridge #b77737;background:repeating-linear-gradient(87deg,#ffe5a7 0px,#ffdd90 5px,#fbd087 7px,#ffe3a1 14px);box-shadow:0 6px #78482a}
 .cell{display:grid;place-items:center;position:relative;aspect-ratio:1;border:1px solid #613411ad}
@@ -224,8 +245,6 @@ nav button:last-child{margin-left:0}
 .sevens .actions{margin-bottom:16px}
 .sevensBoard .new{animation:drop .18s ease-out}
 @keyframes drop{from{transform:translateY(-7px) scale(1.1)}}
-.pc b{letter-spacing:-.06em}
-.pc i{letter-spacing:-.04em}
 .bj.waiting .bank .hand{margin:10px auto 0}
 .bj.waiting .pc:first-child{transform:rotate(-12deg) translateX(11%)}
 .bj.waiting .pc:last-child{transform:rotate(9deg) translateX(-11%)}
@@ -248,9 +267,6 @@ nav button:last-child{margin-left:0}
 .koi .fieldRow .lit{animation:pulse 1s infinite alternate}
 @keyframes pulse{to{box-shadow:0 0 0 3px #fff4c3,0 0 15px #ffcc23}}
 @media(max-width:760px){
-  .sevensBoard .pc{font-size:clamp(10px,2.65vw,17px)}
-  .sevensBoard .pc i{display:none}
-  .sevensBoard .pc em{margin-top:18%}
   .seat.current span:before{display:none}
   .avatar{width:1.8em;height:1.8em}
   .seat span{font-size:12px}

@@ -43,6 +43,8 @@ function tiles(){
   document.querySelectorAll('nav button').forEach(b=>b.ariaPressed=String(+b.dataset.filter===filter));
 }
 function home(){
+  // Face settings can change while the menu is closed.
+  for(const item of catalog)if(item.cat===1)covers.delete(item.id);
   const recent=catalog.find(x=>x.id===read('last',''));
   app.innerHTML=`<header class="mast"><div class="wrap">
   <h1><img src="icon.svg" alt="">GAME<span>PACK</span></h1>

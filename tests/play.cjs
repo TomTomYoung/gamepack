@@ -21,6 +21,7 @@ Object.assign(box,{
 });
 const ctx=vm.createContext(box);
 const run=s=>vm.runInContext(s,ctx);
+scripts.push('games/freecell-graph.js','games/freecell-court.js','games/freecell-deck.js');
 for(const f of scripts)run(fs.readFileSync(join(root,f),'utf8'));
 run(`
 assert.equal(diceScores([1,2,3,4,5])[10],30);
