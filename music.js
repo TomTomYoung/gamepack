@@ -50,7 +50,8 @@ window.gpMusic=(()=>{
     daifugo:'trick',blackjack:'trick',bridge:'trick',hearts:'trick',
     sevens:'confetti',memory:'confetti',oldmaid:'confetti',pageone:'confetti',
     hockey:'current',volley:'lagoon',koi:'ink',hasami:'ink',
-    gomoku:'slate',reversi:'slate',yacht:'trick'
+    gomoku:'slate',reversi:'slate',yacht:'trick',
+    sugoroku:'confetti',life:'terrace'
   };
   const player=createLoopPlayer(key=>'assets/music/'+key+'.mp3',.32);
   let musicOn=read('music',true);

@@ -26,7 +26,9 @@ const catalog=[
   ['pageone','ページワン',1,'あと1枚で忘れずに宣言','#ef7589'],
   ['chinchiro','豆腐チンチロリン',4,'丼の中でサイコロ勝負','#7696ed'],
   ['lab','豆腐の物理実験室',4,'切ってつまんで素材を比較','#f6a395'],
-  ['bowling-3d','豆腐ボウリング 3D',4,'ゆで卵を転がして、豆腐を崩そう','#ffbc4a']
+  ['bowling-3d','豆腐ボウリング 3D',4,'ゆで卵を転がして、豆腐を崩そう','#ffbc4a'],
+  ['sugoroku','すごろく',3,'宝島で一番乗りを目指せ','#50ccdb'],
+  ['life','人生すごろく',3,'仕事や暮らしを選んで街を巡る','#ffa878']
 ].map(([id,title,cat,desc,color],i)=>({id,title,cat,desc,color,no:String(i+1).padStart(2,'0'),src:cat===4?id:null}));
 let favorites=new Set(read('favorites',[])),filter=0,menuY=0;
 const covers=new Map();
