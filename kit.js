@@ -37,6 +37,8 @@ function icon(key){
     back:'M20 12H4m7-7-7 7 7 7',arrow:'M4 12h16m-7-7 7 7-7 7',
     reset:'M4 5v6h6M4 11a8 8 0 1 1 2 7',help:'M9 9a3 3 0 1 1 5 2l-2 2v1m0 3v.2M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0',
     heart:'M12 21 3.8 13C-2 6 6.6 0 12 6.8 17.4 0 26 6 20.2 13Z',
+    music:'M9 18V5l11-2v13M9 9l11-2M9 18a3 2.5 0 1 0-6 0 3 2.5 0 1 0 6 0m11-2a3 2.5 0 1 0-6 0 3 2.5 0 1 0 6 0',
+    musicOff:'M3 3l18 18M9 18V9m1-4 10-2v12M9 18a3 2.5 0 1 0-6 0 3 2.5 0 1 0 6 0M16 14a3 2.5 0 1 0 4 3',
     mute:'M3 9h4l5-5v16l-5-5H3ZM16 9l6 6m-6 0 6-6',
     sound:'M3 9h4l5-5v16l-5-5H3ZM16 8q4 4 0 8m3-11q7 7 0 14',
     close:'M5 5l14 14M5 19 19 5',expand:'M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6',
@@ -89,12 +91,13 @@ function openGame(){
   clearTimeout(timer);game?.destroy?.();dialog.close();game=null;
   app.innerHTML=`<header class="bar"><a class="back" href="#menu">${icon('back')}一覧</a><h1>${current.title}</h1><div class="controls">${current.src?
     btn('wide',icon('expand')+'<span>全画面</span>'):
-    btn('sound',icon(sound?'sound':'mute'))+btn('reset',icon("reset")+'<span>最初から</span>')+btn('help',icon('help')+'<span>遊び方</span>')}</div></header>${current.src?
+    btn('music',icon('music'))+btn('sound',icon(sound?'sound':'mute'))+btn('reset',icon("reset")+'<span>最初から</span>')+btn('help',icon('help')+'<span>遊び方</span>')}</div></header>${current.src?
     `<iframe title="${current.title}" allow="fullscreen" src="tofu/${current.src}/index.html"></iframe>`:
     `<main id="field" class="${current.id}"></main>`}`;
   for(const [act,label] of Object.entries({help:'遊び方',sound:sound?'音を消す':'音を出す',reset:'最初から',wide:'全画面'})){
     const el=$('[data-act="'+act+'"]');if(el)el.ariaLabel=label;
   }
+  window.gpMusic?.select(current.id);
   if(!current.src){
     game=games[current.id]();
     if(game.settings){
@@ -115,8 +118,9 @@ document.addEventListener('click',e=>{
     return;
   }
   if(cmd==='viewRules'&&game?.settings){cardSettings.open();return}
+  if(cmd==='music'){window.gpMusic?.toggle();return}
   if(cmd==='sound'){
-    sound=!sound;save('sound',sound);node.innerHTML=icon(sound?'sound':'mute');node.ariaLabel=sound?'音を消す':'音を出す';beep();return;
+    sound=!sound;save('sound',sound);window.gpMusic?.update();node.innerHTML=icon(sound?'sound':'mute');node.ariaLabel=sound?'音を消す':'音を出す';beep();return;
   }
   if(cmd==='close'){dialog.close();return}
   if(cmd==='again'||(game?.ended&&cmd==='reset')){game?.newDeal?.();openGame();return}

@@ -57,6 +57,13 @@ button.pc:hover,button.hana:hover{transform:translateY(-5px);box-shadow:0 0 0 3p
 .bar h1{font-size:clamp(17px,2vw,23px);font-weight:900}
 .bar .btn,.back{min-height:36px;padding:6px 10px;font-size:14px;white-space:nowrap;box-shadow:0 2px var(--ink)}
 .controls{justify-self:end}
+.controls [data-act=music][aria-pressed=true]{background:#d5f3dd;color:#104d42}
+.controls [data-act=music][aria-pressed=false]{background:#eee9df;color:#535d65}
+@media(max-width:410px){
+ .bar:has([data-act=music]) .controls{gap:3px}
+ .bar:has([data-act=music]) .controls .btn{min-width:32px;padding-inline:5px}
+ .bar:has([data-act=music]) h1{line-height:1.15;text-wrap:balance}
+}
 .back{justify-self:start}
 .embedded #app{display:flex;flex-direction:column;height:100dvh}
 .embedded .bar{min-height:44px;padding:4px 2% 7px;border-width:2px}
