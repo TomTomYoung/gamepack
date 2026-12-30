@@ -73,6 +73,29 @@ dialog p{margin:12px 0;line-height:1.75}
 dialog .copy{margin:14px 0;font-size:15px}
 dialog .actions{margin-bottom:3px}
 dialog::backdrop{background:#08191dc2}
+dialog[open]:has(.fc-help){display:flex;flex-direction:column;width:min(94%,540px);max-height:92dvh;padding:clamp(12px,3vw,20px)}
+dialog:has(.fc-help) .copy{overflow-y:auto;overscroll-behavior:contain;margin:10px 0 0;padding:0 5px 0 1px}
+dialog:has(.fc-help) .actions{flex-shrink:0}
+dialog:has(.fc-help) .btn{min-width:128px}
+.fc-help h3{font-size:1.08em;color:var(--green);margin:15px 0 5px}
+.fc-help p{margin:5px 0 9px;line-height:1.65}
+.fc-help p strong{color:var(--green);background:linear-gradient(transparent 72%,#ffdf81 72%)}
+.fc-capacity{border-radius:10px;background:var(--green);color:white;padding:9px 14px}
+.fc-capacity div{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.fc-capacity div:first-child{border-bottom:1px solid #ffffff50;padding-bottom:5px;margin-bottom:5px}
+.fc-capacity strong{font-size:1.18em;color:#ffdc69}
+.fc-capacity p{margin:5px 0 0;font-size:.94em;color:#fff5c9}
+.fc-example{background:#f5eace;border-radius:10px;padding:12px}
+.fc-example>div{display:flex;align-items:center;justify-content:center;gap:5px;font-size:.92em;white-space:nowrap}
+.fc-example b{padding:5px 4px;min-width:2em;text-align:center;background:white;border:1px solid;border-radius:4px;font:900 16px Arial,sans-serif}
+.fc-example .fc-red{color:#be1630}
+.fc-example ol{margin:10px 0 0;padding-left:1.6em;line-height:1.7}
+.fc-example li::marker{color:var(--green)}
+.fc-example p{margin:8px 0 0}
+.fc-help table{width:100%;border-spacing:0;text-align:center;font-variant-numeric:tabular-nums;font-size:.94em}
+.fc-help th,.fc-help td{padding:5px 2px}
+.fc-help thead{background:var(--green);color:white}
+.fc-help tbody tr:nth-child(odd){background:#f5eace}
 .record{text-align:center;background:#f4e6c6;padding:.45em;border-radius:8px}
 .seats{display:flex;gap:10px;max-width:780px;margin:0 auto 14px}
 .seat{background:#082f2e8c;border:2px solid #9fdbc54d;border-radius:11px;display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:3px 14px;flex:1;padding:9px 5px;font-size:15px}

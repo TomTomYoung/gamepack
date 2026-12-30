@@ -118,6 +118,50 @@ function patienceAuto(s){
   return s.steps!==moves;
 }
 
+// The deal, selection and spare spaces can all change between visits to Help.
+function freecellRules(s,selected){
+  const cells=s.cells.filter(k=>!s.piles[k].length).length;
+  const empty=s.cols.filter(k=>!s.piles[k].length);
+  const occupied=s.cols.find(k=>s.piles[k].length);
+  const count=selected?patienceSource(s,selected).length:0;
+  // A run placed on a king can start at Q. A vacant column also accepts K.
+  const onCard=Math.min(12,patienceLimit(s,occupied));
+  const onEmpty=empty.length?Math.min(13,patienceLimit(s,empty[0])):0;
+  const blocked=count>1&&count>onCard&&count>onEmpty;
+  return `<section class="fc-help">
+    <div class="fc-capacity">
+      <div>今の盤面<span>空き枠 ${cells}　空き列 ${empty.length}</span></div>
+      ${occupied?`<div>札のある列へ<strong>${onCard}枚まで</strong></div>`:''}
+      ${empty.length?`<div>空き列へ<strong>${onEmpty}枚まで</strong></div>`:''}
+      ${blocked?`<p>選択中の${count}枚を動かすには、仮置きできる場所を増やしましょう。</p>`:''}
+    </div>
+    <h3>札の置き方</h3>
+    <p>右上の組札に、マークごとにAからKまでそろえるとクリアです。左上の4枠がフリーセルです。1枠に1枚ずつ仮置きできます。</p>
+    <p>場では赤と黒を交互に、数字を1つずつ下げて重ねます。札のない列（空き列）にはどの札でも置けます。</p>
+    <h3>連番でも動かせないのはなぜ？</h3>
+    <p>基本は一番手前の札から1枚ずつ動かします。途中の札を押すと、そこから手前までの連番を選べます。</p>
+    <p>まとめて移せるのは、手前の札を空き枠や空き列によけて、<strong>1枚ずつでも同じ並びにできるとき</strong>です。</p>
+    <div class="fc-example">
+      <div aria-label="クラブのQ、ダイヤのJ、スペードの10をダイヤのKの上へ"><b>♣Q</b><b class="fc-red">♦J</b><b>♠10</b> を <b class="fc-red">♦K</b> の上へ</div>
+      <ol>
+        <li>♠10、♦Jの順に別々の枠によけます。</li>
+        <li>手前に出た♣Qを♦Kに重ねます。</li>
+        <li>♣Qに♦J、その上に♠10を戻します。</li>
+      </ol>
+      <p>空き枠が2つあれば、♣Q、♦Kの順に押すだけで、ゲームがこの手順を代行します。</p>
+    </div>
+    <h3>何枚まで動かせる？</h3>
+    <p>空き列がなければ、上限は「空き枠の数＋1」枚です。空き枠が1つだけだと、♠10をよけた後に♦Jの置き場がなくなります。</p>
+    <p>空き列には連番をまとめて仮置きできるので、使える空き列が1列増えるごとに上限が2倍になります。</p>
+    <table aria-label="まとめて移せる枚数の早見表">
+      <thead><tr><th scope="col">空き枠</th><th scope="col">空き列なし</th><th scope="col">空き列1つ</th></tr></thead>
+      <tbody>${[0,1,2,3,4].map(n=>`<tr><th scope="row">${n}枠</th><td>${n+1}枚</td><td>${(n+1)*2}枚</td></tr>`).join('')}</tbody>
+    </table>
+    <p>移動先の空き列は、仮置き用には数えません。例えば空き枠が1つ、空き列が1つなら、札のある列へは4枚、その空き列へは2枚までです。</p>
+    <h3>操作とヒント</h3>
+  </section>`;
+}
+
 function solitaire(kind){
   const key='table.'+kind,spider=kind==='spider',free=kind==='freecell';
   const modeKey='mode.'+kind;
@@ -148,8 +192,7 @@ function solitaire(kind){
   let closeStudio,selected='',tip='',note=resumed?'前回の続きです。':'',drag=null;
   let searching=false,answer=false,playing=false,job=null,report='',extended=false;
   const field=$('#field');
-  const rules=free?
-    '<p>右上の組札に、同じマークをAからKまで順に集めます。左上のフリーセル4枠には、1枚ずつ一時的に置けます。</p><p>場では赤黒交互に数字を1つずつ下げます。空の列にはどの札でも置けます。列の途中を選ぶと並んだ札をまとめて運べます。上限は空き枠の数に1を足した枚数です。移動先以外に空き列があれば、1列につき上限が2倍になります。</p>':
+  const rules=
     spider?'<p>同じマークでKからAまで降順に並べると自動で取り除かれます。8組でクリア。1種類・2種類・4種類から選べます。</p><p>場ではマークに関係なく1つ小さい数字を重ねられます。まとめて動かせるのは同じマークの連番だけです。空き列はどの札でも埋められます。</p><p>空き列がない時に山札を押すと10列に各1枚配ります。</p>':
     '<p>同じマークのAからKを右上に集めます。場では数字が1つ小さい逆の色の札を重ねます。空き列にはKから始まる札だけを置けます。</p><p>左上の山札を押してめくり、右隣の一番上の札を使います。山が空になったら何度でも戻せます。組札から場へ戻すこともできます。1枚めくりと3枚めくりを選べます。</p>';
   function persist(){
@@ -451,9 +494,11 @@ function solitaire(kind){
       stopSolver();stopDrag();closeStudio?.();document.removeEventListener('keydown',keydown);
       field.onpointerdown=field.onpointermove=field.onpointerup=field.onpointercancel=null;
     },
-    rules:rules+'<p>札→置き先の順に押すか、ドラッグします。ヒントは見えている札だけで選ぶ一例です。'+(spider?'':'同じ札を続けて押すと、置けるときは組札へ。「組札へ」で今送れる札をまとめて移します。')+'「戻す」は150手まで。中断した盤面はこのブラウザに自動保存します。</p>'+
+    get rules(){
+      return (free?freecellRules(s,selected):rules)+'<p>札→置き先の順に押すか、ドラッグします。ヒントは見えている札だけで選ぶ一例です。'+(spider?'':'同じ札を続けて押すと、置けるときは組札へ。「組札へ」で今送れる札をまとめて移します。')+'「戻す」は150手まで。中断した盤面はこのブラウザに自動保存します。</p>'+
       '<p>「配札」から難易度を選べます。初級・中級・上級・おまかせは初期状態からのクリアを確認済みです。途中で別の手を選ぶと行き詰まる場合があります。完全ランダムでは初期状態も未検証です。</p>'+
-      '<p>「解答」は現在の盤面から最後までの手順を探します。'+(free?'':'裏札と山札の順番も使います。')+'黄色い枠か「1手進む」で次の手へ。「自動再生」で最後まで進めた場合は戦績に加えません。探索が上限に達した場合はクリアできるか未判定です。</p>'
+      '<p>「解答」は現在の盤面から最後までの手順を探します。'+(free?'':'裏札と山札の順番も使います。')+'黄色い枠か「1手進む」で次の手へ。「自動再生」で最後まで進めた場合は戦績に加えません。探索が上限に達した場合はクリアできるか未判定です。</p>';
+    }
   };
 }
 for(const name of ['freecell','klondike','spider'])games[name]=()=>solitaire(name);
