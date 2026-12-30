@@ -47,7 +47,7 @@ with sync_playwright() as pw:
                 const glyph=Array.from(el.querySelector('.fc-index').children,n=>n.getBoundingClientRect());
                 const mark=glyph.pop(), height=Math.max(...glyph.map(x=>x.height));
                 const gap=mark.left-Math.max(...glyph.map(x=>x.right));
-                if(mark.height>height*.59 || mark.height<height*.48 || gap<height*.22 || gap>height*.34)
+                if(mark.height>height*.55 || mark.height<height*.45 || gap<height*.18 || gap>height*.28)
                     throw Error('Corner spacing: '+label);
                 if(Boolean(el.querySelector('.fc-picture'))!==el.classList.contains('top'))
                     throw Error('Picture visibility: '+label);

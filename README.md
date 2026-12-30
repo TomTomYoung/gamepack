@@ -1,6 +1,6 @@
 # GAMEPACK
 
-トランプ、スポーツ、花札・卓上、豆腐の全25本を遊べるブラウザゲーム集です。
+トランプ、スポーツ、花札・卓上、豆腐の全26本を遊べるブラウザゲーム集です。
 
 [ZIPをダウンロード](https://github.com/TomTomYoung/gamepack/archive/refs/heads/main.zip) して展開し、最上位の `index.html` をブラウザで開きます。インストールやビルドは不要です。
 
@@ -57,7 +57,7 @@
 
 大富豪から順に3・2・1・0点を獲得し、3局の合計で競います。同点は最終局の上位が優先です。第2局以降は大富豪と大貧民で2枚、富豪と貧民で1枚を交換します。下位は強い順、上位は任意です。交換後は前の大貧民から始めます。
 
-## 豆腐シリーズ7本
+## 豆腐シリーズ8本
 
 一覧から選ぶと、選んだ1本のHTMLだけを読み込みます。各ファイルにはゲーム内で使う素材を同梱しています。各ゲームを直接開く場合は以下のパスを使えます。
 
@@ -67,6 +67,7 @@
 | 豆腐プロレス | `#pro-wrestling` | `tofu/pro-wrestling/index.html` |
 | 豆腐チンチロリン | `#chinchiro` | `tofu/chinchiro/index.html` |
 | 豆腐ボウリング | `#bowling` | `tofu/bowling/index.html` |
+| 豆腐ボウリング 3D | `#bowling-3d` | `tofu/bowling-3d/index.html` |
 | ぷるぷる豆腐なべ | `#nabe` | `tofu/nabe/index.html` |
 | 豆腐将棋 | `#shogi` | `tofu/shogi/index.html` |
 | 豆腐の物理実験室 | `#lab` | `tofu/lab/index.html` |

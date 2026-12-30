@@ -150,7 +150,7 @@ button.scard:not(:disabled):active{transform:none}
    Put its small suit below the rank, so even a ten stays within that half. */
 .fan{display:flex}
 .fan span.scard .fc-index{transform:translate(6px,6px) scale(1.45)}
-.fan span.scard .fc-index>g:last-child{transform:translate(10px,34px) scale(.62)}
+.fan span.scard .fc-index>g:last-child{transform:translate(10px,32.5px) scale(.59)}
 .fan span.scard{margin-right:calc(-.5 * var(--w));pointer-events:none}
 @media(max-width:600px){
   .patience{--strip:clamp(27px,4.1dvh,36px)}

@@ -92,6 +92,11 @@ function cover({id,no,color}){
     case 'sumo':art=shadow(155,138,125)+tofu(104,95,11,1.03,1)+tofu(212,95,-11,1.03,1)+path('M143 55l-12-35 22 17 8-27 9 27 21-17-13 35',yellow);break;
     case 'pro-wrestling':art=path('M0 91H320M0 116H320M0 142H320','none',6,cream)+tofu(122,105,-26,1.07)+tofu(191,65,34,1.05,1);break;
     case 'chinchiro':art=path('M45 81Q160 41 275 81Q251 154 160 160Q68 152 45 81Z',cream,4)+path('M45 81Q160 45 275 81Q160 134 45 81Z',blue,4)+dice(112,77,-24,1,.88)+dice(205,81,24,4,.9)+tofu(162,63,5,.85);break;
+    case 'bowling-3d':
+      art=path('M34 154L144 38H255L304 154Z','#f5cc8c',3)+
+        [0,1,2].map(i=>g(169+i*36,77+i*5,i*16-19,.8,path('M-12-34Q-20-64 0-62Q21-64 12-34Q9-16 20 10Q26 28 13 44H-13Q-26 28-20 10Q-9-16-12-34Z',cream)+rect(-11,-25,22,10,1,red,2))).join('')+
+        g(111,109,-27,1,path('M-53 0C-53-47 2-57 46-26C75-5 60 30 10 42C-26 52-53 34-53 0Z',cream,4)+circle(-9,1,25,'#ff931d',2)+circle(-16,-8,6,cream,0))+
+        star(55,64,.87)+star(248,131,.8)+g(272,53,8,1,text(0,'3D',29));break;
     case 'bowling':art=[0,1,2].map(i=>g(167+i*34,i%2?80:95,i*9-3,.95,path('M-13-40Q-13-64 0-62Q15-60 13-40Q8-16 18 8Q30 27 18 48H-18Q-30 27-18 8Q-8-14-13-40Z',cream)+rect(-11,-25,22,11,1,red,2))).join('')+tofu(112,106,-21,1.05,1);break;
     case 'nabe':art=circle(218,81,37,cream)+circle(223,81,21,yellow)+tofu(113,76,13,.99)+tofu(173,78,-14,.85)+path('M42 93H278Q268 160 160 160Q50 160 42 93Z',red,4)+rect(34,92,252,16,7,'#b33429')+circle(160,129,11,cream);break;
     case 'shogi':art=board+piece(197,79,13,1.15,'王')+tofu(122,105,-13,1.05);break;

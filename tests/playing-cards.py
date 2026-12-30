@@ -105,8 +105,17 @@ with sync_playwright() as pw:
                 if(el.querySelector('.fc-joker'))continue;
                 const mark=glyphs.pop(),rankH=Math.max(...glyphs.map(x=>x.height));
                 const gap=mark.left-Math.max(...glyphs.map(x=>x.right));
-                if(mark.height>rankH*.59||gap<rankH*.22||gap>rankH*.34)
-                    throw Error('Suit too close '+el.ariaLabel);
+                if(mark.height>rankH*.55||mark.height<rankH*.45||gap<rankH*.18||gap>rankH*.28)
+                    throw Error('Corner geometry '+el.ariaLabel);
+            }
+            // Older node files must retain edits while inheriting the new corner.
+            for(let id=0;id<52;id++){
+                const g=freecellDeck.graph(id),old=structuredClone(g);
+                const small=old.nodes.find(n=>n.id==='small').values;
+                small.dx=Math.round((small.dx+1.5)*10)/10;
+                small.sx=small.sy=.62;
+                if(JSON.stringify(freecellDeck.restore(id,old))!==JSON.stringify(g))
+                    throw Error('Legacy corner '+id);
             }
             fixture.remove();
         }""")
