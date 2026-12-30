@@ -26,6 +26,9 @@ const freecellDeck=(()=>{
     Q:'M14.5 20.6Q12.5 22 9 22Q0 22 0 11T9 0 18.2 11Q18.2 15.4 16.8 17.8L19.4 20.3 17.1 23ZM11 17.5 8.2 15 10.5 12.4 13.2 14.7Q13.7 13.4 13.7 11Q13.7 3.9 9 3.9T4.6 11 9 18Q10 18 11 17.5Z',
     K:'M0 0H4.7V9.4L12.2 0H17.9L10 9.4 18.5 22H12.8L6.9 13 4.7 15.6V22H0Z'
   };
+  // Align the suit to each rank's right edge, including the wider ten.
+  const rightEdge=[18.5,16,16,17,16.5,16.7,16,16.6,16.7,26.4,14.3,19.4,18.5];
+  const cornerScale=.59;
   function graph(c){
     const s=suit(c),n=rank(c)+1,r=ranks[n-1],red=s===1||s===2;
     const b=cardGraph.builder(),{group,pen,pose,color,slider,stack}=b;
@@ -41,11 +44,9 @@ const freecellDeck=(()=>{
       const glyph=pen('glyph','数字・英字の輪郭',paths.slice(0,paths.length-holes),'suitColor');
       const face=holes?stack('letter','文字の抜き',[glyph,pen('counter','文字の内側',paths.slice(-holes),'paperColor')]):glyph;
       const text=r==='9'?pose('nine','6を回転',face,{angle:180,dx:16.7,dy:22}):face;
-      // The suits share a 12.4-unit box. Measure from the right edge
-      // of each rank, leaving roughly six units of white between them.
-      const rightEdge=[18.5,16,16,17,16.5,16.7,16,16.6,16.7,26.4,14.3,19.4,18.5];
-      const x=rightEdge[n-1]+12;
-      const small=pose('small','左上のマーク','symbol',{dx:x,dy:11,sx:.62,sy:.62});
+      // The widest suit has a half-width of 5.9, leaving 4.6 units of white.
+      const x=rightEdge[n-1]+10.5;
+      const small=pose('small','左上のマーク','symbol',{dx:x,dy:11,sx:cornerScale,sy:cornerScale});
       stack('index','数字とマーク',[text,small]);
     });
     pose('upper','左上へ配置','index',{dx:6,dy:5});
@@ -166,8 +167,11 @@ const freecellDeck=(()=>{
         if(value===old)continue;
         // Migrate the previous fixed corner size and offset in saved graphs and JSON.
         if(n.id==='small'){
-          if((k==='sx'||k==='sy')&&value===1.05)continue;
-          if(k==='dx'&&value===(rank(c)===9?41:rank(c)===10?29:33))continue;
+          if((k==='sx'||k==='sy')&&(value===1.05||value===.62))continue;
+          if(k==='dx'){
+            const r=rank(c);
+            if(value===rightEdge[r]+12||value===(r===9?41:r===10?29:33))continue;
+          }
         }
         check(!fixed.has(n.id));
         if(typeof old==='number'){
