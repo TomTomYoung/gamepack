@@ -11,11 +11,13 @@ function sports(volley){
     aim=null;age=0;still=0;trail=[];lastHit=null;touches=0;aiThink=0;
   }
   function begin(){
+    window.gpMusic?.pause(false);
     live=true;paused=false;$('#start').hidden=true;$('#pause').hidden=false;
     $('#pause').textContent='一時停止';$('#sportmsg').textContent=label;
   }
   function pause(){
     if(!live)return;
+    window.gpMusic?.pause(true);
     live=false;paused=true;held.clear();aim=null;
     $('#pause').hidden=true;$('#start').hidden=false;$('#start').textContent='再開する';
     $('#sportmsg').textContent='一時停止中';

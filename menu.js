@@ -72,7 +72,7 @@ function route(){
   current=catalog.find(c=>c.id===location.hash.slice(1));
   document.title=current?current.title+'｜GAMEPACK':'GAMEPACK｜ゲームパック';
   document.body.className=current?current.src?'embedded':'play':'home';
-  if(current){save('last',current.id);openGame()}else home();
+  if(current){save('last',current.id);openGame()}else {window.gpMusic?.select('');home()}
 }
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 addEventListener('hashchange',route);route();
