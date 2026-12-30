@@ -104,7 +104,8 @@ with sync_playwright() as pw:
                 if(index.right>box.right||index.width<5)throw Error('Small card '+el.ariaLabel);
                 if(el.querySelector('.fc-joker'))continue;
                 const mark=glyphs.pop(),rankH=Math.max(...glyphs.map(x=>x.height));
-                if(mark.height>rankH*.59||mark.left-Math.max(...glyphs.map(x=>x.right))<rankH*.3)
+                const gap=mark.left-Math.max(...glyphs.map(x=>x.right));
+                if(mark.height>rankH*.59||gap<rankH*.22||gap>rankH*.34)
                     throw Error('Suit too close '+el.ariaLabel);
             }
             fixture.remove();
