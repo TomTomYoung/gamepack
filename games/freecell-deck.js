@@ -41,9 +41,10 @@ const freecellDeck=(()=>{
       const glyph=pen('glyph','数字・英字の輪郭',paths.slice(0,paths.length-holes),'suitColor');
       const face=holes?stack('letter','文字の抜き',[glyph,pen('counter','文字の内側',paths.slice(-holes),'paperColor')]):glyph;
       const text=r==='9'?pose('nine','6を回転',face,{angle:180,dx:16.7,dy:22}):face;
-      const x=r==='10'?41:r==='J'?29:33;
-      // 12.4 units beside a 22-unit rank. Keep the centre in place to
-      // leave a clear gap. Neither the rank nor the central pips shrink.
+      // The suits share a 12.4-unit box. Measure from the right edge
+      // of each rank, leaving roughly six units of white between them.
+      const rightEdge=[18.5,16,16,17,16.5,16.7,16,16.6,16.7,26.4,14.3,19.4,18.5];
+      const x=rightEdge[n-1]+12;
       const small=pose('small','左上のマーク','symbol',{dx:x,dy:11,sx:.62,sy:.62});
       stack('index','数字とマーク',[text,small]);
     });
@@ -163,8 +164,11 @@ const freecellDeck=(()=>{
       for(const [k,old] of Object.entries(n.values)){
         const value=v.values[k];
         if(value===old)continue;
-        // Migrate the previous fixed index size in saved graphs and JSON.
-        if(n.id==='small'&&(k==='sx'||k==='sy')&&value===1.05)continue;
+        // Migrate the previous fixed corner size and offset in saved graphs and JSON.
+        if(n.id==='small'){
+          if((k==='sx'||k==='sy')&&value===1.05)continue;
+          if(k==='dx'&&value===(rank(c)===9?41:rank(c)===10?29:33))continue;
+        }
         check(!fixed.has(n.id));
         if(typeof old==='number'){
           check(Number.isFinite(value)&&Math.abs(value)<=1000);
