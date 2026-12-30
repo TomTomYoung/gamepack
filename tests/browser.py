@@ -10,7 +10,8 @@ with sync_playwright() as pw:
         p.on('pageerror',lambda e: errors.append(str(e)))
         p.on('response',lambda r: errors.append(str(r.status)+r.url[:100]) if r.status>399 else None)
         p.goto(url)
-        assert p.locator('#grid article').count()==24
+        assert p.locator('#grid article').count()==26
+        assert p.locator('.tile[href="#daifugo"], .tile[href="#bowling-3d"]').count()==2
         p.set_default_timeout(8000)
         def click(sel):
             t=p.locator(sel).first
@@ -85,7 +86,7 @@ with sync_playwright() as pw:
         assert not errors,errors
 
         if 'minimal' in sys.argv:continue
-        for name,sel in [('blackjack','[data-act=deal]'),('memory','[data-act=m0]'),('bridge','[data-act=draw]'),('hasami','[data-act=b76]'),('pageone','button.pc'),('sevens','button.pc,button[data-act=pass]:enabled'),('koi','button.hana'),('oldmaid','button.pc'),('hockey','#start'),('volley','#start')]:
+        for name,sel in [('daifugo','button.pc,button[data-act=pass]:enabled'),('blackjack','[data-act=deal]'),('memory','[data-act=m0]'),('bridge','[data-act=draw]'),('hasami','[data-act=b76]'),('pageone','button.pc'),('sevens','button.pc,button[data-act=pass]:enabled'),('koi','button.hana'),('oldmaid','button.pc'),('hockey','#start'),('volley','#start')]:
             click('[href="#'+name+'"]')
             click(sel)
             if name=='hasami':click('[data-act=b58]')

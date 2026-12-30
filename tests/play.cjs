@@ -2,7 +2,7 @@
 const fs = require('node:fs'), vm = require('node:vm'), assert = require('node:assert/strict');
 const {join} = require('node:path');
 const root=join(__dirname,'..');
-const scripts=['kit.js','games/cards.js','games/bridge.js','games/board.js','games/koi.js','games/sports.js'];
+const scripts=['kit.js','games/card-rules.js','games/cards.js','games/bridge.js','games/board.js','games/koi.js','games/sports.js'];
 let seed=433;
 const random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
 const box={assert,console,Math:Object.create(Math),performance:{now:()=>0}};

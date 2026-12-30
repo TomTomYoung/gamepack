@@ -70,7 +70,7 @@ function show(title,body,footer=mainBtn('close','閉じる')){
 function finish(title,detail,win,score){
   if(game.ended)return;
   game.ended=true;
-  const key='record.'+current.id, rec=read(key,{plays:0,wins:0,best:null});
+  const key=game.settings?cardSettings.recordKey(current.id,game.settings):'record.'+current.id, rec=read(key,{plays:0,wins:0,best:null});
   rec.plays++;if(win===true)rec.wins++;
   if(Number.isFinite(score))rec.best=Math.max(rec.best??-Infinity,score);
   save(key,rec);
@@ -97,6 +97,9 @@ function openGame(){
   }
   if(!current.src){
     game=games[current.id]();
+    if(game.settings){
+      $('#field').insertAdjacentHTML('beforebegin','<div class="cr-bar">'+btn('viewRules','ルール設定')+'<span>'+cardSettings.summary(current.id,game.settings)+'</span></div>');
+    }
     game.start();
   }else setTimeout(()=>$('iframe')?.focus(),60);
   scrollTo(0,0);
@@ -111,6 +114,7 @@ document.addEventListener('click',e=>{
     else if(frame)location.assign(frame.src);
     return;
   }
+  if(cmd==='viewRules'&&game?.settings){cardSettings.open();return}
   if(cmd==='sound'){
     sound=!sound;save('sound',sound);node.innerHTML=icon(sound?'sound':'mute');node.ariaLabel=sound?'音を消す':'音を出す';beep();return;
   }

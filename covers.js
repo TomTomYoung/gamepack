@@ -65,6 +65,12 @@ function cover({id,no,color}){
     case 'reversi':
       art=smallGrid+disc(121,58,32,false)+disc(191,58,32,true)+disc(121,127,32,true)+disc(191,127,32,false)+
         path('M218 19Q256 39 244 87L256 84L231 105L219 75L230 81Q240 49 218 19Z',yellow);break;
+    case 'daifugo':
+      art=poker(109,102,-22,'2','♠',.95)+poker(204,101,21,'2','♦',.95)+
+        g(156,85,-6,1.05,path('M-52-28L-24-8L0-46L24-8L52-28L39 26H-39Z',yellow,4)+
+        path('M-40 12H40L39 26H-39Z','#efa33c')+path('M0-15L10-3L0 8L-10-3Z',red)+
+        circle(-52,-28,6,cream)+circle(0,-46,7,cream)+circle(52,-28,6,cream)+rect(-43,21,86,12,5,yellow))+
+        star(71,120,.65)+star(225,51,.74);break;
     case 'gomoku':
       art=smallGrid+disc(138,46,19,true)+disc(92,138,19,true)+disc(184,46,19,true)+disc(230,138,19,true)+
         range(5).map(i=>disc(46+46*i,92,18,false)).join('')+path('M46 92L230 92','none',4,yellow);break;
