@@ -16,6 +16,9 @@ function cover({id,no,color}){
     return g(x,y,angle,scale,rect(-34,-49,76,108,8,ink)+rect(-38,-54,76,108,8,'#ffffff')+
       '<svg x="-38" y="-52" width="76" height="104.12">'+freecellDeck.face(id)+'</svg>');
   }
+  function artPawn(i){
+    return sugorokuArt.face(i).replace('<svg ','<svg x="-38" y="-40" width="76" height="80" ');
+  }
   function dice(x,y,r,n,size=1){
     return g(x,y,r,size,rect(-29,-23,65,64,12,ink)+rect(-33,-34,65,64,12,cream)+g(-30,-32,0,1,dieFace(n).replace('<svg ','<svg width="60" height="60" ')));
   }
@@ -83,6 +86,19 @@ function cover({id,no,color}){
     case 'volley':art=circle(232,73,51,'#fff7ae',0)+path('M0 136Q60 111 132 140T320 124V190H0',jade,0)+
       g(128,110,-15,1,circle(0,0,60,blue,5)+circle(7,12,46,cream,0)+circle(31,3,7,ink)+circle(50,17,11,yellow)+rect(-58,-36,116,14,5,red)+circle(-51,9,14,blue))+
       g(210,58,25,1,circle(0,0,34,yellow,4)+path('M-32 0Q-6-17 28 19Q-6 7-24 24Z',cream,2)+path('M-10-7Q8-20 0-33','none',4));break;
+    case 'sugoroku':
+      art=path('M-6 132Q50 153 120 116T237 91Q289 94 341 32','none',40,ink)+
+        path('M-6 132Q50 153 120 116T237 91Q289 94 341 32','none',33,cream)+
+        g(213,91,13,1.08,rect(-44,-31,88,62,9,'#de7441',4)+rect(-45,-34,90,30,9,'#fc9940',4)+
+          rect(-33,-34,11,65,2,yellow)+rect(23,-34,11,65,2,yellow)+rect(-45,-10,90,12,3,yellow)+
+          rect(-10,-11,20,25,4,yellow)+circle(0,-1,4,ink,1))+
+        dice(102,76,-17,4,1.13)+g(146,124,10,.79,artPawn(0));break;
+    case 'life':
+      art=circle(198,81,71,'#fff5ac',0)+path('M-8 142Q83 91 165 115T334 124V190H-8Z',jade,3)+
+        g(192,87,6,1,rect(-43,-21,86,61,3,cream,4)+rect(20,-53,15,34,2,red)+path('M-55-16L0-61L55-16Z',red,4)+
+          rect(-11,6,22,34,2,yellow)+rect(-34,-3,15,19,1,blue)+rect(20,-3,15,19,1,blue))+
+        g(97,61,-14,1.4,path('M0 19C-42-8-14-28 0-12C14-28 42-8 0 19Z',red))+
+        g(108,115,-8,1.03,artPawn(1))+dice(211,134,16,3,.72);break;
     case 'yacht':art=dice(91,106,-20,5,.96)+dice(151,60,6,1,1.14)+dice(219,108,24,6,1.12);break;
     case 'koi':art=[0,8,28].map((c,i)=>g(100+i*58,i===1?78:93,(i-1)*17,1,rect(-39,-59,85,129,3,ink)+rect(-42,-63,84,126,3,cream,5)+g(-39,-60,0,1,hanaArt[c].replace('<svg ','<svg width="78" height="120" ')))).join('');break;
     case 'bridge':art=poker(94,95,-18,'5','♥')+poker(152,84,-3,'6','♥')+poker(213,88,14,'7','♥');break;

@@ -6,8 +6,8 @@ from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]
 uri=os.getenv('GAMEPACK_URL',(root/'index.html').as_uri())
 plan={
-    'terrace':'freecell klondike','trick':'daifugo blackjack bridge hearts yacht',
-    'confetti':'sevens memory oldmaid pageone','slate':'spider gomoku reversi',
+    'terrace':'freecell klondike life','trick':'daifugo blackjack bridge hearts yacht',
+    'confetti':'sevens memory oldmaid pageone sugoroku','slate':'spider gomoku reversi',
     'ink':'koi hasami','current':'hockey','lagoon':'volley'
 }
 # Observe native media playback. Don't replace play() or change autoplay policy.

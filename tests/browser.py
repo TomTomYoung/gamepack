@@ -10,7 +10,7 @@ with sync_playwright() as pw:
         p.on('pageerror',lambda e: errors.append(str(e)))
         p.on('response',lambda r: errors.append(str(r.status)+r.url[:100]) if r.status>399 else None)
         p.goto(url)
-        assert p.locator('#grid article').count()==26
+        assert p.locator('#grid article').count()==28
         assert p.locator('.tile[href="#daifugo"], .tile[href="#bowling-3d"]').count()==2
         p.set_default_timeout(8000)
         def click(sel):
